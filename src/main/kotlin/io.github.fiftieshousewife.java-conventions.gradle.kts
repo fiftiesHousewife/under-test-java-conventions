@@ -345,10 +345,12 @@ pmd {
     isIgnoreFailures = false
 }
 
-// The JDK's own classes, from the toolchain, so PMD resolves types against the JDK the code is built with.
+// The JDK's own classes, from the toolchain, so PMD resolves types against the JDK the code is built with. Some rules
+// are the plugin's own classes, which PMD loads from its own class path.
 val jdkClasses = files(toolchainLauncher.map { it.metadata.installationPath.file("lib/jrt-fs.jar") })
 tasks.withType<Pmd>().configureEach {
     classpath = (classpath ?: files()).plus(jdkClasses)
+    pmdClasspath = configurations["pmd"] + files(ClassRoots.pmdRules())
 }
 
 // ---------- Advice: PMD rules that are reported but never fail the build, such as preferring streams ----------
@@ -358,8 +360,6 @@ val pmdAdvice = tasks.register<Pmd>(advice) {
     description = "Reports, without failing the build, what the plugin's advice rules find."
     source(sourceSetsForAdvice["main"].allJava, sourceSetsForAdvice["test"].allJava)
     classpath = sourceSetsForAdvice["test"].runtimeClasspath + jdkClasses
-    // Some advice rules are the plugin's own classes, which PMD loads from its own class path.
-    pmdClasspath = configurations["pmd"] + files(ClassRoots.pmdRules())
     ruleSetConfig = bundledRules("pmd-advice.xml")
     ignoreFailures = true
     reports.html.outputLocation = layout.buildDirectory.file("reports/pmd/advice.html")

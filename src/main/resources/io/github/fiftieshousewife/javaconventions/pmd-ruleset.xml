@@ -5,9 +5,10 @@
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
     <description>
         The failing rules: complexity limits, the parameter limit, unused code, try-with-resources, no fully qualified
-        name where an import belongs, no statement that only calls a getter, no array as a parameter object, and the
-        test standard that a test makes exactly one assertion statement (several checks in one assertAll). Why each: docs/decisions. Advice that is reported but
-        doesn't fail the build is in pmd-advice.xml.
+        name where an import belongs, no statement that only calls a getter, no array as a parameter object, no
+        comment that says only what the code says, and the test standard that a test makes exactly one assertion
+        statement (several checks in one assertAll). Why each: docs/decisions. Advice that is reported but doesn't
+        fail the build is in pmd-advice.xml.
     </description>
 
     <rule ref="category/java/errorprone.xml/AvoidFieldNameMatchingMethodName"/>
@@ -173,5 +174,42 @@
                 ]]></value>
             </property>
         </properties>
+    </rule>
+
+    <!-- No comment that says only what the code says: the plugin's own rules, loaded from its jar. -->
+    <rule name="JavadocSaysOnlyTheName"
+          language="java"
+          message="The first sentence of this Javadoc only repeats the name it documents: say what the name does not, or remove it"
+          class="io.github.fiftieshousewife.javaconventions.pmd.JavadocSaysOnlyTheNameRule">
+        <description>
+            A Javadoc comment whose first sentence, once words such as "the", "returns" and "creates" are dropped, has
+            only words of the name it documents: a type's name, or a method's name and the type it returns. Such as
+            "A decider." on the constructor of Decider, or "Returns the name." on getName().
+        </description>
+        <priority>3</priority>
+    </rule>
+
+    <rule name="ParamTagSaysOnlyTheName"
+          language="java"
+          message="The @param tag of {0} only repeats its name or type: say more about it, or remove the tag"
+          class="io.github.fiftieshousewife.javaconventions.pmd.ParamTagSaysOnlyTheNameRule">
+        <description>
+            A @param tag whose description, once words such as "the" and "its" are dropped, has only words of its
+            parameter's name and type, or none: such as "@param port the port".
+        </description>
+        <priority>3</priority>
+    </rule>
+
+    <rule name="CommentSaysOnlyTheCode"
+          language="java"
+          message="This comment only repeats the code it is about: say why, or remove it"
+          class="io.github.fiftieshousewife.javaconventions.pmd.CommentSaysOnlyTheCodeRule">
+        <description>
+            A // comment whose words, once words such as "the" are dropped, are all words of the names in the next
+            line of code, or of the code before it on its line: such as "// increment the count" above "count++;".
+            Consecutive // lines are one comment; a comment marking something for a tool (NOPMD, CHECKSTYLE, a TODO)
+            is left alone.
+        </description>
+        <priority>3</priority>
     </rule>
 </ruleset>

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by 0052
 decision-makers: Maintainers
 group: Comments
 ---

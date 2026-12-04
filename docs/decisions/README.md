@@ -54,8 +54,11 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0044](0044-what-try-with-resources-can-close-it-closes.md) | What a try-with-resources statement can close, it closes | Bugs and APIs | accepted |
 | [0045](0045-an-array-is-not-a-parameter-object.md) | An array read only by constant indexes is not a parameter object | Size and simplicity | accepted |
 | [0046](0046-static-fields-then-instance-fields-then-constructors-then-methods.md) | Static fields come first, then instance fields, then constructors, then methods | Style | accepted |
-| [0047](0047-javadoc-documents-a-declaration-and-names-each-of-its-parameters.md) | Javadoc documents a declaration, and names each of its method's parameters | Comments | accepted |
+| [0047](0047-javadoc-documents-a-declaration-and-names-each-of-its-parameters.md) | Javadoc documents a declaration, and names each of its method's parameters | Comments | replaced by 0052 |
 | [0048](0048-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop.md) | A for-each loop is advice, never failing the build, unless it is clearer as a loop | Style | accepted |
 | [0049](0049-a-lookup-repeated-in-a-method-is-advice.md) | The same lookup repeated in a method is advice | Duplication and structure | accepted |
 | [0050](0050-code-only-tests-use-is-advice.md) | Main code only tests call is advice | Tests | accepted |
 | [0051](0051-a-repo-can-leave-paths-out-of-the-advice.md) | A repo can leave paths out of the advice | Settings | accepted |
+| [0052](0052-javadoc-documents-a-declaration-and-a-param-tag-says-more-than-its-name.md) | Javadoc documents a declaration, and a @param tag says more than its parameter's name | Comments | accepted |
+| [0053](0053-a-javadoc-first-sentence-says-more-than-the-name-it-documents.md) | A Javadoc comment's first sentence says more than the name it documents | Comments | accepted |
+| [0054](0054-a-comment-says-more-than-the-code-it-is-about.md) | A // comment says more than the code it is about | Comments | accepted |

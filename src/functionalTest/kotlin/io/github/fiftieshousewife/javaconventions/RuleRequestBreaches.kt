@@ -112,7 +112,11 @@ object RuleRequestBreaches {
             package com.example;
 
             public class Documented {
-                /** Adds one. */
+                /**
+                 * Adds one.
+                 *
+                 * @param count what no parameter is called
+                 */
                 public int next(final int value) {
                     /** Not documenting anything. */
                     final int one = 1;
