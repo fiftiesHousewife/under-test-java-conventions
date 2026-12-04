@@ -119,16 +119,18 @@ class AdviceTest {
     @Test
     fun `the paths in adviceExcludes are left out of the advice`(@TempDir dir: File) {
         val project = SampleProject(dir).main("com/example/Loops.java", loops)
+            .main("com/example/Lookups.java", lookups)
             .buildScript("underTest { adviceExcludes = listOf(\"**/Loops.java\") }")
         project.build("pmdAdvice")
-        assertThat(advice(project)).doesNotContain("PreferStreamsToForEachLoops")
+        assertThat(advice(project)).doesNotContain("PreferStreamsToForEachLoops").contains("RepeatedLookup")
     }
 
     @Test
     fun `adviceExcludes can be a Gradle property`(@TempDir dir: File) {
         val project = SampleProject(dir).main("com/example/Loops.java", loops)
+            .main("com/example/Lookups.java", lookups)
         project.build("pmdAdvice", "-PunderTest.adviceExcludes=**/Other.java, **/Loops.java")
-        assertThat(advice(project)).doesNotContain("PreferStreamsToForEachLoops")
+        assertThat(advice(project)).doesNotContain("PreferStreamsToForEachLoops").contains("RepeatedLookup")
     }
 
     @Test
