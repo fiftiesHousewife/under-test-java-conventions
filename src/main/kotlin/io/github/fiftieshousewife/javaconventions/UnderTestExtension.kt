@@ -34,6 +34,12 @@ abstract class UnderTestExtension {
      */
     abstract val codeStyleExcludes: ListProperty<String>
 
+    /**
+     * Paths the advice leaves out, on top of [codeStyleExcludes]: code whose advice would be wrong for it, such as code
+     * running where a stream or lambda isn't safe. The same patterns; the failing checks still see that code.
+     */
+    abstract val adviceExcludes: ListProperty<String>
+
     /** With `false`, neither the SLF4J API nor Log4j is added: for code that logs nothing, and publishes no logging. */
     abstract val logging: Property<Boolean>
 

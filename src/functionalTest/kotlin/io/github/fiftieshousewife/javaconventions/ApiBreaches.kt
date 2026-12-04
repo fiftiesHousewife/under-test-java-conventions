@@ -55,6 +55,15 @@ object ApiBreaches {
                 }
             }
         """,
+        "com/example/Patterns.java" to """
+            package com.example;
+
+            public class Patterns {
+                public boolean tidy(final String text) {
+                    return text.replaceAll("\\s+", " ").replaceFirst("^ ", "").matches("[a-z ]*");
+                }
+            }
+        """,
     )
 
     /** What each sample makes the forbidden-APIs check report. */
@@ -62,5 +71,8 @@ object ApiBreaches {
         "java.util.logging.Logger", "java.time.LocalDate#now()", "java.time.LocalDateTime#now()",
         "java.time.Instant#now()", "java.time.ZonedDateTime#now()", "java.lang.System#out",
         "java.lang.String#toLowerCase()", "java.lang.reflect.AccessibleObject#setAccessible(boolean)",
+        "java.lang.String#replaceAll(java.lang.String,java.lang.String)",
+        "java.lang.String#replaceFirst(java.lang.String,java.lang.String)",
+        "java.lang.String#matches(java.lang.String)",
     )
 }

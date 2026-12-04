@@ -4,12 +4,106 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
     <description>
-        The failing rules: complexity limits, the parameter limit, and the test standard that a test makes exactly one
-        assertion statement (several checks in one assertAll). Why each: docs/decisions. Advice that is reported but
+        The failing rules: complexity limits, the parameter limit, unused code, try-with-resources, no fully qualified
+        name where an import belongs, no statement that only calls a getter, no array as a parameter object, and the
+        test standard that a test makes exactly one assertion statement (several checks in one assertAll). Why each: docs/decisions. Advice that is reported but
         doesn't fail the build is in pmd-advice.xml.
     </description>
 
     <rule ref="category/java/errorprone.xml/AvoidFieldNameMatchingMethodName"/>
+
+    <!-- Unused code: private methods and fields, parameters of private methods, locals, and values never read. -->
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+    <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"/>
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
+    <rule ref="category/java/bestpractices.xml/UnusedAssignment"/>
+
+    <!-- What try-with-resources closes, it closes; a finally block closing it by hand can forget one. -->
+    <rule ref="category/java/bestpractices.xml/UseTryWithResources"/>
+
+    <!-- A name its import makes plain is written plainly. -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName"/>
+
+    <rule name="FullyQualifiedNameWhereAnImportBelongs"
+          language="java"
+          message="Import this type and use its simple name: a fully qualified name belongs only where two types share a simple name"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            A type written with its package, such as java.util.Locale.ROOT, where an import would let the code say
+            Locale.ROOT. Left alone where the file imports, declares or names plainly another type of the same simple
+            name, which the fully qualified name tells apart, and where the qualifier is a class (Outer.Inner), not a
+            package: a package's name starts with a lower-case letter.
+        </description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//ClassType[@FullyQualified = true()][matches(@PackageQualifier, '^[a-z]')]
+  [not(ancestor::ImportDeclaration or ancestor::PackageDeclaration)]
+  [let $name := @SimpleName, $file := ancestor::CompilationUnit return
+     not($file/ImportDeclaration[not(@Static = true())]/@ImportedSimpleName = $name)
+     and not($file//*[self::ClassDeclaration or self::RecordDeclaration or self::EnumDeclaration
+                      or self::AnnotationTypeDeclaration]/@SimpleName = $name)
+     and not($file//ClassType[@SimpleName = $name][not(@FullyQualified = true())])
+     and not($file//ClassType[@SimpleName = $name][@FullyQualified = true()]/@PackageQualifier != @PackageQualifier)]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+
+    <rule name="GetterCallDoesNothing"
+          language="java"
+          message="The result of this call is dropped, so it does nothing: remove it, and say why a catch block is empty in a comment"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            A statement that is only a call of a getter with no arguments, such as e.getClass(); or latch.getCount();,
+            does nothing with what it gets. Written to fill a catch block, it hides that the block ignores what it
+            caught; a comment saying why says that plainly. Only a call on a variable, a field or this: not the end of
+            a chain, such as an assertion's isTrue(), and not get() itself, nor getAnd...(), which change things.
+        </description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//ExpressionStatement/MethodCall[ArgumentList[not(*)]]
+  [matches(@MethodName, '^(get|is|has)[A-Z]')][not(starts-with(@MethodName, 'getAnd'))]
+  [*[1][self::VariableAccess or self::FieldAccess or self::ThisExpression]]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+
+    <rule name="ArrayAsParameterObject"
+          language="java"
+          message="This array carries separate values read by position: give them names, in a record or a builder"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            An array parameter, or a local array made in place, read only by constant indexes, such as
+            new String[] {dialect, how, run} read back as values[0], values[1] and values[2]: separate values passed
+            as one to stay within three parameters. A record or a builder names each. A main method's arguments and
+            a varargs parameter are left alone.
+        </description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+(//MethodDeclaration[not(@Name = 'main')] | //ConstructorDeclaration)
+  /FormalParameters/FormalParameter[ArrayType][not(@Varargs = true())]/VariableId
+  [let $name := @Name, $uses := ../../../Block//VariableAccess[@Name = $name] return
+     count($uses) >= 2
+     and empty($uses[not(parent::ArrayAccess and not(preceding-sibling::*)
+                         and following-sibling::*[1][self::NumericLiteral])])]
+|
+//LocalVariableDeclaration/VariableDeclarator[ArrayAllocation or ArrayInitializer]/VariableId
+  [let $name := @Name, $uses := ancestor::Block[1]//VariableAccess[@Name = $name] return
+     count($uses) >= 2
+     and empty($uses[not(parent::ArrayAccess and not(preceding-sibling::*)
+                         and following-sibling::*[1][self::NumericLiteral])])]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
 
     <rule ref="category/java/design.xml/CyclomaticComplexity">
         <properties>

@@ -94,7 +94,7 @@ class EachRuleTest {
     @Test
     fun `each rule reports the breach made for it`(@TempDir dir: File) {
         val project = SampleProject(dir)
-        (breaches + StyleBreaches.SAMPLES + ApiBreaches.SAMPLES)
+        (breaches + StyleBreaches.SAMPLES + ApiBreaches.SAMPLES + RuleRequestBreaches.SAMPLES)
             .forEach { (path, source) -> project.main(path, source) }
         val output = project.buildAndFail("checkstyleMain", "pmdMain", "forbiddenApisMain", "--continue").output
         assertAll(
@@ -103,7 +103,7 @@ class EachRuleTest {
                     "[FileLength]", "[CyclomaticComplexity]", "[BooleanExpressionComplexity]", "[ParameterNumber]",
                     "[RecordComponentNumber]", "A field has no comment", "[JavadocOnlyWhenPublic]",
                     "CognitiveComplexity", "ExcessiveParameterList", "java.lang.System#currentTimeMillis()",
-                ) + PMD_COMPLEXITY + StyleBreaches.REPORTS + ApiBreaches.REPORTS
+                ) + PMD_COMPLEXITY + StyleBreaches.REPORTS + ApiBreaches.REPORTS + RuleRequestBreaches.REPORTS
                 ).map { expected -> Executable { assertThat(output).contains(expected) } },
         )
     }

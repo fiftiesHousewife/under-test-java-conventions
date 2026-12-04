@@ -11,7 +11,10 @@
   - no comment on a field or an enum entry: its name says what it is, and what needs saying goes on the class,
     method or enum;
   - no method longer than 20 lines, not counting blank ones, no file longer than 150 lines, no line over 120;
-  - final local variables, braces always, no star, unused or redundant imports.
+  - final local variables, braces always, no star, unused or redundant imports;
+  - a catch block that does nothing says why in a comment;
+  - static fields, then instance fields, then constructors, then methods;
+  - Javadoc only where it documents a declaration, naming each parameter in a @param tag.
 -->
 <module name="Checker">
     <property name="severity" value="error"/>
@@ -21,6 +24,16 @@
         <module name="RedundantImport"/>
         <module name="NeedBraces"/>
         <module name="EmptyBlock"/>
+        <!-- A catch block that does nothing says why, in a comment. -->
+        <module name="EmptyCatchBlock">
+            <property name="commentFormat" value=".*\S.*"/>
+        </module>
+        <module name="DeclarationOrder"/>
+        <module name="InvalidJavadocPosition"/>
+        <module name="JavadocMethod">
+            <property name="allowMissingParamTags" value="false"/>
+            <property name="allowMissingReturnTag" value="true"/>
+        </module>
         <module name="LeftCurly"/>
         <module name="RightCurly"/>
         <module name="SimplifyBooleanExpression"/>

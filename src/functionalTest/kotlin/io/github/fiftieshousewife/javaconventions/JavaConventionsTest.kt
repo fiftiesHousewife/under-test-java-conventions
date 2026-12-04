@@ -38,15 +38,16 @@ class JavaConventionsTest {
             """
             package com.example;
 
+            import java.util.ArrayList;
             import java.util.List;
 
             public class Names {
-                public int letters(final List<String> names) {
-                    int total = 0;
+                public List<String> trimmed(final List<String> names) {
+                    final List<String> trimmed = new ArrayList<>();
                     for (final String name : names) {
-                        total += name.length();
+                        trimmed.add(name.trim());
                     }
-                    return total;
+                    return trimmed;
                 }
             }
             """,

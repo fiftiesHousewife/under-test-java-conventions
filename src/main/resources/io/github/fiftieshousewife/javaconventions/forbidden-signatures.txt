@@ -8,3 +8,7 @@ java.time.LocalDateTime#now()
 java.time.Instant#now()
 java.time.ZonedDateTime#now()
 java.lang.System#currentTimeMillis()
+@defaultMessage Compiles its regular expression on every call: use a constant java.util.regex.Pattern
+java.lang.String#replaceAll(java.lang.String,java.lang.String)
+java.lang.String#replaceFirst(java.lang.String,java.lang.String)
+java.lang.String#matches(java.lang.String)

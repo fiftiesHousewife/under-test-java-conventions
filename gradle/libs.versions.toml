@@ -18,6 +18,7 @@ pitest = "1.30.2"
 pitest-junit5 = "1.2.3"
 min-line-coverage = "0.80"
 cpd-minimum-tokens = "50"
+cpd-advice-minimum-tokens = "25"
 max-classes-per-package = "20"
 
 # Gradle plugins the plugin applies (the versions report's is on the Gradle Plugin Portal only)
@@ -39,6 +40,8 @@ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+# The plugin's own PMD rules are compiled against the PMD it applies; PMD itself puts the classes there at run time.
+pmd-java = { module = "net.sourceforge.pmd:pmd-java", version.ref = "pmd" }
 
 [plugins]
 nmcp = { id = "com.gradleup.nmcp", version.ref = "nmcp" }

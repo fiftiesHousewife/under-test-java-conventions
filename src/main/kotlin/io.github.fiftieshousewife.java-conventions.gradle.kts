@@ -7,19 +7,23 @@
 //  - testing evidence: coverage verification, always on; only the threshold changes. Unit tests (test) and integration
 //    tests (integrationTest) each end in a one-line summary; in CI an integration test that didn't run fails.
 // Every underTest setting can also be a Gradle property, e.g. -PunderTest.codeStyle=NONE, or in an init script.
-// Advice (for-each loops) is reported by pmdAdvice and never fails the build. Mutation testing is opt-in: pitest,
+// Advice (for-each loops, repeated lookups, small copies, code only tests use) is reported and never fails the build;
+// underTest.adviceExcludes leaves paths out of it. Mutation testing is opt-in: pitest,
 // in check with underTest.mutationTestingInCheck.
 // SpotBugs, PIT and CPD run from their own command lines, so the plugin needs no Gradle plugin of theirs.
 
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApis
 import groovy.json.JsonSlurper
+import io.github.fiftieshousewife.javaconventions.ClassRoots
 import io.github.fiftieshousewife.javaconventions.CodeStyleSource
 import io.github.fiftieshousewife.javaconventions.InfoLineFilter
 import io.github.fiftieshousewife.javaconventions.JavaPackages
 import io.github.fiftieshousewife.javaconventions.MutationSummaryTask
+import io.github.fiftieshousewife.javaconventions.PackageCycles
 import io.github.fiftieshousewife.javaconventions.SourcePatterns
 import io.github.fiftieshousewife.javaconventions.SpotBugsCheck
+import io.github.fiftieshousewife.javaconventions.TestOnlyCode
 import io.github.fiftieshousewife.javaconventions.TestSummaryTask
 import io.github.fiftieshousewife.javaconventions.UnderTestExtension
 import java.io.OutputStream
@@ -42,6 +46,8 @@ fun bundledRules(name: String) = resources.text.fromString(bundled.getResource(n
 
 // ---------- Settings an organisation can change ----------
 fun fileProperty(name: String) = providers.gradleProperty(name).map { rootProject.layout.projectDirectory.file(it) }
+fun patternsProperty(name: String): Provider<List<String>> = providers.gradleProperty(name)
+    .map { value -> value.split(',').map(String::trim).filter(String::isNotEmpty) }.orElse(emptyList())
 val underTest = extensions.create<UnderTestExtension>("underTest").apply {
     codeStyle.convention(
         providers.gradleProperty("underTest.codeStyle").map { CodeStyleSource.valueOf(it.trim().uppercase()) }
@@ -51,10 +57,8 @@ val underTest = extensions.create<UnderTestExtension>("underTest").apply {
     pmdRuleset.convention(fileProperty("underTest.pmdRuleset"))
     forbiddenApiSignatures.convention(fileProperty("underTest.forbiddenApiSignatures"))
     spotbugsExcludeFilter.convention(fileProperty("underTest.spotbugsExcludeFilter"))
-    codeStyleExcludes.convention(
-        providers.gradleProperty("underTest.codeStyleExcludes")
-            .map { value -> value.split(',').map(String::trim).filter(String::isNotEmpty) }.orElse(emptyList()),
-    )
+    codeStyleExcludes.convention(patternsProperty("underTest.codeStyleExcludes"))
+    adviceExcludes.convention(patternsProperty("underTest.adviceExcludes"))
     cpdMinimumTokens.convention(
         providers.gradleProperty("underTest.cpdMinimumTokens").orElse(version("cpd-minimum-tokens")).map { it.toInt() },
     )
@@ -320,6 +324,7 @@ afterEvaluate {
     // Code the repo keeps below the standards on purpose (underTest.codeStyleExcludes), in every checking task.
     tasks.withType<Checkstyle>().configureEach { exclude(underTest.codeStyleExcludes.get()) }
     tasks.withType<Pmd>().configureEach { exclude(underTest.codeStyleExcludes.get()) }
+    tasks.named<Pmd>(advice) { exclude(underTest.adviceExcludes.get()) }
     tasks.withType<CheckForbiddenApis>().configureEach {
         exclude(SourcePatterns.forClasses(underTest.codeStyleExcludes.get()))
     }
@@ -353,6 +358,8 @@ val pmdAdvice = tasks.register<Pmd>(advice) {
     description = "Reports, without failing the build, what the plugin's advice rules find."
     source(sourceSetsForAdvice["main"].allJava, sourceSetsForAdvice["test"].allJava)
     classpath = sourceSetsForAdvice["test"].runtimeClasspath + jdkClasses
+    // Some advice rules are the plugin's own classes, which PMD loads from its own class path.
+    pmdClasspath = configurations["pmd"] + files(ClassRoots.pmdRules())
     ruleSetConfig = bundledRules("pmd-advice.xml")
     ignoreFailures = true
     reports.html.outputLocation = layout.buildDirectory.file("reports/pmd/advice.html")
@@ -371,33 +378,94 @@ dependencies {
     cpdTool("net.sourceforge.pmd:pmd-cli:${version("pmd")}")
     cpdTool("net.sourceforge.pmd:pmd-java:${version("pmd")}")
 }
-val cpdCheck = tasks.register<JavaExec>("cpdCheck") {
+// Every source set's Java folders, including those added after the plugin, such as integration tests.
+val javaFolders = files(provider { sourceSetsForAdvice.flatMap { it.java.srcDirs } })
+
+// Runs CPD on the Java files under each group of folders, leaving out that group's patterns. The files are listed in
+// a file, when the task runs, so that what is left out stays out.
+fun JavaExec.runCpd(groups: List<Pair<FileCollection, Provider<List<String>>>>, minimumTokens: Provider<Int>) {
     group = "verification"
-    description = "Fails if underTest.cpdMinimumTokens (50) or more tokens of Java are copy-pasted (PMD's CPD)."
     val style = underTest.codeStyle
     onlyIf("underTest.codeStyle is not NONE") { style.get() != CodeStyleSource.NONE }
-    // Every source set's Java folders, including those added after the plugin, such as integration tests.
-    val sources = files(provider { sourceSetsForAdvice.flatMap { it.java.srcDirs } }).filter { it.isDirectory }
-    val excludes = underTest.codeStyleExcludes
-    inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.property("codeStyleExcludes", excludes)
-    onlyIf("there is Java code to check") { SourcePatterns.files(sources.files, "java", excludes.get()).isNotEmpty() }
+    groups.forEachIndexed { index, (folders, excludes) ->
+        inputs.files(folders).withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property("excludes$index", excludes)
+    }
+    val filesToCheck = {
+        groups.flatMap { (folders, excludes) -> SourcePatterns.files(folders.files, "java", excludes.get()) }
+    }
+    onlyIf("there is Java code to check") { filesToCheck().isNotEmpty() }
     classpath = cpdTool
     mainClass = "net.sourceforge.pmd.cli.PmdCli"
     javaLauncher = toolchainLauncher
-    val minimumTokens = underTest.cpdMinimumTokens
-    // The files to check, listed in a file, so that the paths left out by underTest.codeStyleExcludes stay out.
     val fileList = temporaryDir.resolve("files.txt")
     doFirst {
-        fileList.writeText(SourcePatterns.files(sources.files, "java", excludes.get()).joinToString("\n"))
+        fileList.writeText(filesToCheck().joinToString("\n"))
     }
     args("cpd", "--language", "java", "--format", "text")
     argumentProviders.add(CommandLineArgumentProvider {
         listOf("--minimum-tokens", "${minimumTokens.get()}", "--file-list", fileList.path)
     })
 }
+
+val cpdCheck = tasks.register<JavaExec>("cpdCheck") {
+    description = "Fails if underTest.cpdMinimumTokens (50) or more tokens of Java are copy-pasted (PMD's CPD)."
+    runCpd(listOf(javaFolders to underTest.codeStyleExcludes), underTest.cpdMinimumTokens)
+}
 tasks.named("check") {
     dependsOn(cpdCheck)
+}
+
+// Advice: smaller copies, from 25 tokens, written to a report; the build still passes.
+val cpdAdviceReport = layout.buildDirectory.file("reports/cpd/advice.txt")
+val cpdAdvice = tasks.register<JavaExec>("cpdAdvice") {
+    description = "Reports, without failing the build, copies of 25 tokens or more of Java (PMD's CPD)."
+    val excludes = underTest.codeStyleExcludes.zip(underTest.adviceExcludes) { style, advice -> style + advice }
+    val minimumTokens = version("cpd-advice-minimum-tokens").toInt()
+    runCpd(listOf(javaFolders to excludes), provider { minimumTokens })
+    isIgnoreExitValue = true
+    val report = cpdAdviceReport
+    val root = rootDir
+    outputs.file(report)
+    doFirst {
+        (this as JavaExec).standardOutput = report.get().asFile.apply { parentFile.mkdirs() }.outputStream()
+    }
+    doLast {
+        (this as JavaExec).standardOutput.close()
+        val copies = report.get().asFile.readLines().count { it.startsWith("Found a ") }
+        if (copies > 0) {
+            val path = report.get().asFile.relativeTo(root).invariantSeparatorsPath
+            val found = if (copies == 1) "1 copy" else "$copies copies"
+            logger.warn("Copy-paste advice: $found of 25 tokens or more; see $path")
+        }
+    }
+}
+tasks.named("check") {
+    dependsOn(cpdAdvice)
+}
+
+// Copies between projects: one CPD run over the main code of every project in the build applying the plugin, since a
+// project's own run sees only its own code. It runs in the first of those projects by path; the others skip it.
+fun pluginProjects(): List<Project> =
+    rootProject.allprojects.filter { it.extensions.findByName("underTest") != null }.sortedBy { it.path }
+val thisProject = project
+val cpdAcrossProjects = tasks.register<JavaExec>("cpdAcrossProjects") {
+    description = "Fails if underTest.cpdMinimumTokens (50) or more tokens of main code are copied between projects."
+    val projects = pluginProjects()
+    val checksHere = projects.size > 1 && projects.first() == thisProject
+    onlyIf("this is the first of several projects applying the plugin") { checksHere }
+    val groups = if (checksHere) {
+        projects.map { other ->
+            other.files(other.extensions.getByType<SourceSetContainer>()["main"].java.srcDirs) to
+                other.extensions.getByType<UnderTestExtension>().codeStyleExcludes
+        }
+    } else {
+        emptyList()
+    }
+    runCpd(groups, underTest.cpdMinimumTokens)
+}
+tasks.named("check") {
+    dependsOn(cpdAcrossProjects)
 }
 
 // ---------- Package size: a package holding many classes is several packages ----------
@@ -423,6 +491,64 @@ val checkPackageSize = tasks.register("checkPackageSize") {
 }
 tasks.named("check") {
     dependsOn(checkPackageSize)
+}
+
+// ---------- Package cycles: packages that import each other can't be understood, or split, one at a time ----------
+val checkPackageCycles = tasks.register("checkPackageCycles") {
+    group = "verification"
+    description = "Fails if a source set's packages import each other in a cycle."
+    val style = underTest.codeStyle
+    onlyIf("underTest.codeStyle is not NONE") { style.get() != CodeStyleSource.NONE }
+    val roots = provider { sourceSetsForAdvice.associate { it.name to it.java.srcDirs.filter(File::isDirectory) } }
+    val excludes = underTest.codeStyleExcludes
+    doLast {
+        val cycles = roots.get().flatMap { (sourceSet, dirs) ->
+            PackageCycles.cycles(SourcePatterns.files(dirs, "java", excludes.get())).map { cycle ->
+                "Packages ${cycle.joinToString(", ")} in $sourceSet import each other, in a cycle: move what they " +
+                    "share into one of them, or into a package of its own."
+            }
+        }
+        if (cycles.isNotEmpty()) {
+            throw GradleException(cycles.joinToString("\n"))
+        }
+    }
+}
+tasks.named("check") {
+    dependsOn(checkPackageCycles)
+}
+
+// ---------- Advice: main code that only tests call ----------
+val testOnlyCodeAdvice = tasks.register("testOnlyCodeAdvice") {
+    group = "verification"
+    description = "Reports, without failing the build, methods of the main code that only tests call."
+    val style = underTest.codeStyle
+    onlyIf("underTest.codeStyle is not NONE") { style.get() != CodeStyleSource.NONE }
+    val mainFolders = files(sourceSetsForAdvice.named("main").map { it.java.srcDirs })
+    val testFolders = files(provider {
+        sourceSetsForAdvice.filter { it.name != "main" }.flatMap { it.java.srcDirs }
+    })
+    val excludes = underTest.codeStyleExcludes.zip(underTest.adviceExcludes) { style, advice -> style + advice }
+    val report = layout.buildDirectory.file("reports/advice/test-only-code.txt")
+    val root = rootDir
+    inputs.files(mainFolders, testFolders).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("excludes", excludes)
+    outputs.file(report)
+    doLast {
+        val main = SourcePatterns.files(mainFolders.files, "java", excludes.get())
+        val found = TestOnlyCode.find(main, SourcePatterns.files(testFolders.files, "java", emptyList()))
+        val lines = found.map { finding ->
+            "${finding.file.relativeTo(root).invariantSeparatorsPath}: ${finding.method} is called only by tests"
+        }
+        report.get().asFile.apply { parentFile.mkdirs() }.writeText(lines.joinToString("\n", postfix = "\n"))
+        if (lines.isNotEmpty()) {
+            val path = report.get().asFile.relativeTo(root).invariantSeparatorsPath
+            val methods = if (lines.size == 1) "1 method is" else "${lines.size} methods are"
+            logger.warn("Advice: $methods called only by tests; see $path")
+        }
+    }
+}
+tasks.named("check") {
+    dependsOn(testOnlyCodeAdvice)
 }
 
 // ---------- Bugs and security bugs: SpotBugs with FindSecBugs, run from its command line ----------

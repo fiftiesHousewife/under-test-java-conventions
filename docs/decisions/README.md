@@ -19,7 +19,7 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0009](0009-forbidden-apis.md) | No unsafe, deprecated, internal or non-portable JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |
 | [0010](0010-line-coverage-at-least-80-percent.md) | Line coverage is at least 80%, and code with no tests fails | Coverage and evidence | accepted |
 | [0011](0011-style-basics.md) | Local variables final, braces always, no star imports | Style | accepted |
-| [0012](0012-for-each-loops-are-advice.md) | A for-each loop is advice, never failing the build | Style | accepted |
+| [0012](0012-for-each-loops-are-advice.md) | A for-each loop is advice, never failing the build | Style | replaced by 0048 |
 | [0013](0013-compiled-on-java-25-with-every-warning-an-error.md) | Code compiles on Java 25, with every warning an error | Build | accepted |
 | [0014](0014-an-organisation-can-replace-the-rules-not-the-evidence.md) | An organisation can replace the code-quality rules, but not the testing evidence | Settings | accepted |
 | [0015](0015-mutation-testing-is-available-not-required.md) | Mutation testing is available, not required | Coverage and evidence | accepted |
@@ -44,3 +44,18 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0034](0034-a-test-jvm-with-mockito-starts-with-mockitos-agent.md) | A test JVM with Mockito starts with Mockito's agent | Build | accepted |
 | [0035](0035-a-repo-can-list-each-tests-result-in-a-quiet-build.md) | A repo can list each test's result in a quiet build | Settings | accepted |
 | [0036](0036-code-testing-how-mockito-attaches-itself-can-leave-out-mockitos-agent.md) | Code testing how Mockito attaches itself can leave out Mockito's agent | Settings | accepted |
+| [0037](0037-a-fully-qualified-name-is-written-only-where-two-types-share-a-simple-name.md) | A fully qualified name is written only where two types share a simple name | Style | accepted |
+| [0038](0038-unused-private-code-parameters-locals-and-assignments-fail-the-build.md) | Unused private methods and fields, unused parameters of private methods, unused locals and values never read fail the build | Duplication and structure | accepted |
+| [0039](0039-a-regular-expression-is-compiled-once-as-a-constant-pattern.md) | A regular expression is compiled once, as a constant Pattern, not on every call | Bugs and APIs | accepted |
+| [0040](0040-copies-of-25-tokens-or-more-are-advice.md) | Copies of 25 tokens or more are advice, never failing the build | Duplication and structure | accepted |
+| [0041](0041-copy-pasted-code-fails-between-a-builds-projects-as-within-one.md) | Copy-pasted code fails between a build's projects as within one | Duplication and structure | accepted |
+| [0042](0042-no-package-cycles.md) | A source set's packages do not import each other in a cycle | Duplication and structure | accepted |
+| [0043](0043-a-catch-block-that-does-nothing-says-why-in-a-comment.md) | A catch block that does nothing says why in a comment, not in a statement that does nothing | Comments | accepted |
+| [0044](0044-what-try-with-resources-can-close-it-closes.md) | What a try-with-resources statement can close, it closes | Bugs and APIs | accepted |
+| [0045](0045-an-array-is-not-a-parameter-object.md) | An array read only by constant indexes is not a parameter object | Size and simplicity | accepted |
+| [0046](0046-static-fields-then-instance-fields-then-constructors-then-methods.md) | Static fields come first, then instance fields, then constructors, then methods | Style | accepted |
+| [0047](0047-javadoc-documents-a-declaration-and-names-each-of-its-parameters.md) | Javadoc documents a declaration, and names each of its method's parameters | Comments | accepted |
+| [0048](0048-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop.md) | A for-each loop is advice, never failing the build, unless it is clearer as a loop | Style | accepted |
+| [0049](0049-a-lookup-repeated-in-a-method-is-advice.md) | The same lookup repeated in a method is advice | Duplication and structure | accepted |
+| [0050](0050-code-only-tests-use-is-advice.md) | Main code only tests call is advice | Tests | accepted |
+| [0051](0051-a-repo-can-leave-paths-out-of-the-advice.md) | A repo can leave paths out of the advice | Settings | accepted |

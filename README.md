@@ -37,8 +37,8 @@ It needs Gradle 9.1 or later, running on JDK 21 or later, and a JDK 25 for the t
 A repo moving to it drops the Gradle plugins whose tasks it now provides: PIT's (`info.solidsoft.pitest`) and
 SpotBugs' (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have the same names as the plugin's.
 
-`./gradlew check` then fails on any breach of the standards below, and `pmdAdvice` reports advice that never fails
-the build.
+`./gradlew check` then fails on any breach of the standards below, and `pmdAdvice`, `cpdAdvice` and
+`testOnlyCodeAdvice` report advice that never fails the build.
 
 ## The standards
 
@@ -48,14 +48,20 @@ the build.
 | Cyclomatic complexity 5 or less, cognitive complexity 6 or less, NPath complexity under 50; boolean expressions of 3 operators or fewer | Checkstyle and PMD |
 | No more than three parameters, and no record with more than three components; a method with `@Override` takes the parameters its supertype fixed | Checkstyle, PMD |
 | Exactly one assertion statement per test: one `assert...`/`assertThat` chain, one Mockito `verify(...)`, or one `assertAll(...)` grouping several; a test with none fails (REST Assured's `then()`, ArchUnit's `check(...)`, Awaitility's `until...(...)`, jetCheck's `shouldHold(...)` and JUnit's `fail(...)` count as assertions) | PMD |
-| No comment on a field or an enum entry; Javadoc only on public API | Checkstyle |
-| No copy-pasted code (50 tokens or more; `underTest.cpdMinimumTokens`) | PMD's copy-paste detector (`cpdCheck`) |
+| No comment on a field or an enum entry; Javadoc only on public API, only before a declaration, naming each parameter in a `@param` tag | Checkstyle |
+| A catch block that does nothing says why in a comment, and no statement only calls a getter (`e.getClass();`) | Checkstyle and PMD |
+| No copy-pasted code (50 tokens or more; `underTest.cpdMinimumTokens`), within a project or between a build's projects | PMD's copy-paste detector (`cpdCheck`, `cpdAcrossProjects`) |
+| No package cycles: a source set's packages don't import each other in a cycle | The plugin (`checkPackageCycles`) |
+| No unused private methods or fields, parameters of private methods, locals or values never read | PMD |
 | No package of more than 20 classes, in any source set (`underTest.maxClassesPerPackage`) | The plugin (`checkPackageSize`) |
 | No bug patterns or security bugs | SpotBugs with FindSecBugs |
-| No unsafe, deprecated, internal or non-portable JDK APIs, no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock` | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
+| No unsafe, deprecated, internal or non-portable JDK APIs, no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches` compiling a regular expression on every call | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
+| Resources closed by try-with-resources, not by hand in `finally` | PMD |
 | Line coverage at least 80% (raise it with `underTest.minLineCoverage`); code with no tests fails too | JaCoCo |
-| Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions and returns | Checkstyle |
-| Advice, never failing the build: a stream or `forEach` rather than a for-each loop | PMD, in `pmdAdvice` |
+| Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions and returns; static fields, then instance fields, then constructors, then methods | Checkstyle |
+| A type written by its simple name, imported, unless another type shares that name; no array read only by constant indexes as a parameter object | PMD |
+| Advice, never failing the build: a stream or `forEach` rather than a for-each loop (not one that exits early, keeps a running value, calls what throws a checked exception, builds one string or fills several collections); a lookup made once, not repeated; `split` with a constant `Pattern` | PMD, in `pmdAdvice` |
+| Advice, never failing the build: copies of 25 tokens or more; main-code methods only tests call | `cpdAdvice`, `testOnlyCodeAdvice` |
 
 It also sets Java 25 by toolchain (a repo may still build for an older Java with `options.release`), compiles with
 every warning about the code as an error, builds archives reproducibly, and adds Lombok, the SLF4J API, JUnit and
@@ -78,6 +84,7 @@ Mockito on its class path starts with Mockito's agent, which JDK 21 and later wa
 | `underTest.codeStyle` | `TOOLKIT` | `ORGANISATION` uses the organisation's rule files below; `NONE` switches the code-quality checks off, for an organisation whose own plugin does them |
 | `underTest.checkstyleConfig`, `underTest.pmdRuleset`, `underTest.forbiddenApiSignatures` | none | The organisation's files, with `ORGANISATION` |
 | `underTest.codeStyleExcludes` | none | Paths the code-quality checks leave out, as Ant-style patterns from the source folder (`**/legacy/**`, `**/*WeakTest.java`): code kept below the standards on purpose. A Gradle property separates them with commas |
+| `underTest.adviceExcludes` | none | Paths the advice (`pmdAdvice`, `cpdAdvice`, `testOnlyCodeAdvice`) leaves out, on top of `codeStyleExcludes`, the same patterns: code the advice would be wrong for, such as code where a stream isn't safe. The failing checks still see it |
 | `underTest.spotbugsExcludeFilter` | none | A SpotBugs filter file of findings to leave out, kept in the repo |
 | `underTest.cpdMinimumTokens` | `50` | The fewest copied tokens that fail the copy-paste check |
 | `underTest.integrationTestsMaySkip` | `false` | `true` lets an integration test that didn't run pass in CI, for a runner that can't give the tests what they need, such as one whose containers aren't the kind the tests start |

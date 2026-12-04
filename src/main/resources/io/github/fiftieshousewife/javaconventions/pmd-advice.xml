@@ -10,16 +10,44 @@
     <rule name="PreferStreamsToForEachLoops"
           language="java"
           message="Prefer a stream, or forEach, to a for-each loop"
-          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+          class="io.github.fiftieshousewife.javaconventions.pmd.PreferStreamsToForEachLoopsRule">
         <description>
             A for-each loop over a collection or array often reads better as a stream or a forEach call. Reported,
-            not failing the build: a loop whose body throws a checked exception, returns early or breaks may be
-            clearer as it is.
+            never failing the build, and not for a loop clearer as it is: one that returns, breaks, continues or
+            throws; one that assigns to a local declared before it (a running value); one whose body calls something
+            that throws a checked exception; one that only appends to one builder; and one that adds to more than one
+            collection.
+        </description>
+        <priority>3</priority>
+    </rule>
+
+    <rule name="RepeatedLookup"
+          language="java"
+          message="The same lookup, with the same arguments, is made again here: make it once and keep its result"
+          class="io.github.fiftieshousewife.javaconventions.pmd.RepeatedLookupRule">
+        <description>
+            A lookup (get..., is..., has..., contains..., find..., lookup..., resolve...) with the same receiver and
+            arguments made more than once in one method, such as one map lookup written four times.
+        </description>
+        <priority>3</priority>
+    </rule>
+
+    <rule name="SplitCompilesARegularExpression"
+          language="java"
+          message="This split compiles its regular expression on every call: split with a constant Pattern"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>
+            String.split compiles its argument as a regular expression on every call, unless it is one plain
+            character (or one escaped). A constant Pattern compiles it once.
         </description>
         <priority>3</priority>
         <properties>
             <property name="xpath">
-                <value><![CDATA[//ForeachStatement]]></value>
+                <value><![CDATA[
+//MethodCall[@MethodName = 'split'][*[1][pmd-java:typeIs('java.lang.String')]]
+  [not(ArgumentList/*[1][self::StringLiteral]
+       [matches(@ConstValue, '^[^.$|()\[{^?*+\\]$') or matches(@ConstValue, '^\\[^0-9A-Za-z]$')])]
+                ]]></value>
             </property>
         </properties>
     </rule>
