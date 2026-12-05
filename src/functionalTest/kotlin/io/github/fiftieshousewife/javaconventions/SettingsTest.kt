@@ -12,7 +12,7 @@ class SettingsTest {
 
     private val codeStyleChecks = listOf(
         ":checkstyleMain", ":pmdMain", ":spotbugsMain", ":forbiddenApisMain", ":cpdCheck", ":checkPackageSize",
-        ":checkPackageCycles", ":cpdAdvice", ":testOnlyCodeAdvice",
+        ":checkPackageCycles", ":cpdAdvice", ":testOnlyCodeAdvice", ":packagePrivacyAdvice",
     )
 
     @Test

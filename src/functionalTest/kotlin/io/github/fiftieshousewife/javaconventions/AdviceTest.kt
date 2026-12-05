@@ -151,6 +151,14 @@ class AdviceTest {
             .contains("src/main/java/com/example/Greeting.java: greet is called only by tests")
     }
 
+    @Test
+    fun `a public class only its own package uses is advised to be package-private`(@TempDir dir: File) {
+        val project = CleanSample.into(SampleProject(dir))
+        project.build("packagePrivacyAdvice")
+        assertThat(project.file("build/reports/advice/package-privacy.txt").readText())
+            .contains("com.example.Greeting could be package-private")
+    }
+
     // About 30 tokens: over the advice's 25, under the 50 that fail.
     private fun smallCopy(name: String) = """
         package com.example;

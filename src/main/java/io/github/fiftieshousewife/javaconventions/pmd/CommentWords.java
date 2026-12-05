@@ -10,14 +10,12 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * The words of a comment, and of the names in code, compared to find a comment that says only what the code already
- * does. A comment's words are those left once filler is dropped: articles, prepositions, and the words any comment on a
- * declaration could use, such as "returns", "creates" and "given". A name's words are its camel-case parts, and
- * {@code ++}, {@code --}, {@code +=} and {@code -=} are "increment", "decrement", "add" and "subtract". Each word
- * is lower-cased and loses a plural or verb ending, so "hooks" is "hook" and "counting" is "count". A comment says no
- * more than its code when every one of its words is among the code's.
- */
+// The words of a comment, and of the names in code, compared to find a comment that says only what the code already
+// does. A comment's words are those left once filler is dropped: articles, prepositions, and the words any comment on a
+// declaration could use, such as "returns", "creates" and "given". A name's words are its camel-case parts, and `++`,
+// `--`, `+=` and `-=` are "increment", "decrement", "add" and "subtract". Each word is lower-cased and loses a plural
+// or verb ending, so "hooks" is "hook" and "counting" is "count". A comment says no more than its code when every one
+// of its words is among the code's.
 final class CommentWords {
 
     private static final Pattern WORD = Pattern.compile("[A-Za-z]+");
@@ -39,7 +37,7 @@ final class CommentWords {
     private CommentWords() {
     }
 
-    /** A comment's words, its Javadoc inline tags read as their text, filler and HTML left out. */
+    // A comment's words, its Javadoc inline tags read as their text, filler and HTML left out.
     static Set<String> ofComment(final CharSequence comment) {
         final String text = HTML_TAG.matcher(INLINE_TAG.matcher(comment).replaceAll("$1")).replaceAll(" ");
         return matches(WORD, text).flatMap(CommentWords::parts).map(word -> word.toLowerCase(Locale.ROOT))
@@ -47,7 +45,7 @@ final class CommentWords {
             .collect(Collectors.toSet());
     }
 
-    /** The words of each name in some code, and of the operators that have one, its string literals left out. */
+    // The words of each name in some code, and of the operators that have one, its string literals left out.
     static Set<String> ofCode(final CharSequence code) {
         final String withoutStrings = STRING.matcher(code).replaceAll(" ");
         final Stream<String> operators = OPERATORS.entrySet().stream()
@@ -56,12 +54,12 @@ final class CommentWords {
             .map(CommentWords::stem).collect(Collectors.toSet());
     }
 
-    /** The words of each of some names. */
+    // The words of each of some names.
     static Set<String> ofNames(final String... names) {
         return Arrays.stream(names).flatMap(CommentWords::parts).map(CommentWords::stem).collect(Collectors.toSet());
     }
 
-    /** Whether a comment with these words says no more than the code: the code has each of them, if it has any. */
+    // Whether a comment with these words says no more than the code: the code has each of them, if it has any.
     static boolean saysNoMore(final Set<String> comment, final Collection<String> code) {
         return code.containsAll(comment);
     }

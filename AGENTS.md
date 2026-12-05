@@ -10,7 +10,7 @@ Cite nothing outside this repo: a record, a comment or the README stands on what
 | Path | What |
 |---|---|
 | `src/main/kotlin/io.github.fiftieshousewife.java-conventions.gradle.kts` | The plugin: what it applies and how |
-| `src/main/kotlin/io/github/fiftieshousewife/javaconventions/` | Its classes: the `underTest` settings, the SpotBugs task, the PIT summary, package counting and cycles, code only tests call, the path patterns of `codeStyleExcludes` |
+| `src/main/kotlin/io/github/fiftieshousewife/javaconventions/` | Its classes: the `underTest` settings, the SpotBugs task, the PIT summary, package counting and cycles, code only tests call, what could be package-private (read from the compiled classes with ASM), the path patterns of `codeStyleExcludes` |
 | `src/main/java/io/github/fiftieshousewife/javaconventions/pmd/` | Its own PMD rules, in Java against the PMD it applies: the advice on for-each loops and repeated lookups, and the rules against comments that only repeat their code. PMD loads them from the plugin's jar |
 | `src/main/resources/io/github/fiftieshousewife/javaconventions/` | The rule files: Checkstyle, PMD (failing, and advice), forbidden-API signatures |
 | `gradle/libs.versions.toml` | The plugin's own build, and the tool versions it applies (written into the jar as `versions.properties`) |
@@ -33,7 +33,8 @@ Cite nothing outside this repo: a record, a comment or the README stands on what
 ## Building and testing
 `./gradlew check` runs detekt on this repo's own Kotlin (here only: a build applying the plugin gets none of it), the
 unit tests (`test`), and the functional tests (`functionalTest`), which build small sample projects with Gradle
-TestKit: each rule has a sample that breaks it, and a clean sample passes. They need a JDK 25 that Gradle can find, or
+TestKit: each rule has a sample that breaks it, and a clean sample passes. It also applies the plugin's last release (`java-conventions-released` in
+[libs.versions.toml](gradle/libs.versions.toml)) to this repo's own Java, `src/main/java`; raise it after each release. They need a JDK 25 that Gradle can find, or
 `-Porg.gradle.java.installations.paths=<its home>`.
 
 The functional tests include the plugin as published: `check` publishes it to `build/local-repo` (what would go to

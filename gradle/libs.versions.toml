@@ -20,9 +20,13 @@ min-line-coverage = "0.80"
 cpd-minimum-tokens = "50"
 cpd-advice-minimum-tokens = "25"
 max-classes-per-package = "20"
+# The most paths through one method (its cyclomatic complexity) that no test may run
+max-untested-paths = "2"
 
 # Gradle plugins the plugin applies (the versions report's is on the Gradle Plugin Portal only)
 gradle-forbiddenapis-plugin = "3.11"
+# Reads the compiled classes for the advice on what could be package-private
+asm = "9.11.1"
 gradle-versions-plugin = "0.67.0"
 nmcp = "1.6.2"
 
@@ -35,6 +39,7 @@ oldest-gradle = "9.1.0"
 
 [libraries]
 gradle-forbiddenapis-plugin = { module = "de.thetaphi:forbiddenapis", version.ref = "gradle-forbiddenapis-plugin" }
+asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
 gradle-versions-plugin = { module = "io.github.ben-manes:gradle-versions-plugin", version.ref = "gradle-versions-plugin" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
@@ -47,3 +52,5 @@ pmd-java = { module = "net.sourceforge.pmd:pmd-java", version.ref = "pmd" }
 nmcp = { id = "com.gradleup.nmcp", version.ref = "nmcp" }
 nmcp-aggregation = { id = "com.gradleup.nmcp.aggregation", version.ref = "nmcp" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+# This plugin's last release, checking the plugin's own Java
+java-conventions-released = { id = "io.github.fiftieshousewife.java-conventions", version = "0.7.1" }

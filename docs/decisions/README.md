@@ -71,3 +71,6 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0061](0061-check-works-with-gradles-configuration-cache.md) | check works with Gradle's configuration cache | Build | accepted |
 | [0062](0062-a-test-jvm-on-jdk-21-or-later-starts-with-mockitos-agent-when-its-mockito-has-one.md) | A test JVM on JDK 21 or later starts with Mockito's agent, when its Mockito has one | Build | accepted |
 | [0063](0063-a-project-can-be-left-out-of-the-copy-paste-check-across-projects.md) | A project can be left out of the copy-paste check across projects | Settings | accepted |
+| [0064](0064-a-complex-method-has-tests.md) | A complex method has tests: no method leaves more than two of its paths untested | Coverage and evidence | accepted |
+| [0065](0065-public-code-only-its-own-package-uses-is-advice.md) | Public code only its own package uses is advice: it could be package-private | Duplication and structure | accepted |
+| [0066](0066-the-plugin-checks-its-own-java-with-its-last-release.md) | The plugin checks its own Java with its last release | Build | accepted |

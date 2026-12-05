@@ -37,8 +37,8 @@ It needs Gradle 9.1 or later, running on JDK 21 or later, and a JDK 25 for the t
 A repo moving to it drops the Gradle plugins whose tasks it now provides: PIT's (`info.solidsoft.pitest`) and
 SpotBugs' (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have the same names as the plugin's.
 
-`./gradlew check` then fails on any breach of the standards below, and `pmdAdvice`, `cpdAdvice` and
-`testOnlyCodeAdvice` report advice that never fails the build.
+`./gradlew check` then fails on any breach of the standards below, and `pmdAdvice`, `cpdAdvice`,
+`testOnlyCodeAdvice` and `packagePrivacyAdvice` report advice that never fails the build.
 
 ## The standards
 
@@ -58,11 +58,11 @@ SpotBugs' (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have 
 | No bug patterns or security bugs | SpotBugs with FindSecBugs |
 | No unsafe, deprecated, internal or non-portable JDK APIs, no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches` compiling a regular expression on every call; a deliberate use is marked with an annotation named `SuppressForbidden`, from any package | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
 | Resources closed by try-with-resources, not by hand in `finally` | PMD |
-| Line coverage at least 80% (raise it with `underTest.minLineCoverage`); code with no tests fails too | JaCoCo |
+| Line coverage at least 80% (raise it with `underTest.minLineCoverage`); code with no tests fails too; no method leaves more than two of its paths untested (`underTest.maxUntestedPaths`) | JaCoCo |
 | Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions and returns; static fields, then instance fields, then constructors, then methods | Checkstyle |
 | A type written by its simple name, imported, unless another type shares that name; no array read only by constant indexes as a parameter object | PMD |
 | Advice, never failing the build: a stream or `forEach` rather than a for-each loop (not one that exits early, keeps a running value, calls what throws a checked exception, builds one string or fills several collections); a lookup made once, not repeated; `split` with a constant `Pattern` | PMD, in `pmdAdvice` |
-| Advice, never failing the build: copies of 25 tokens or more; main-code methods only tests call | `cpdAdvice`, `testOnlyCodeAdvice` |
+| Advice, never failing the build: copies of 25 tokens or more; main-code methods only tests call; public classes and members only their own package uses, which could be package-private | `cpdAdvice`, `testOnlyCodeAdvice`, `packagePrivacyAdvice` |
 
 It also sets Java 25 by toolchain (a repo may still build for an older Java with `options.release`), compiles with
 every warning about the code as an error, builds archives reproducibly, and adds Lombok, the SLF4J API, JUnit and
@@ -94,6 +94,7 @@ attaching at run time; with an older JDK or Mockito, Mockito attaches it itself.
 | `underTest.listEachTest` | `false` | `true` shows each test's result even in a quiet build (`--quiet`), as a recording uses; failures without stack traces |
 | `underTest.mockitoAgent` | `true` | `false` starts no test JVM with Mockito's agent, so Mockito attaches it itself as it runs: for code that tests how that behaves |
 | `underTest.maxClassesPerPackage` | `20` | The most classes a package may hold |
+| `underTest.maxUntestedPaths` | `2` | The most paths through one method (its cyclomatic complexity) that no test may run |
 | `underTest.minLineCoverage` | `0.80` | The smallest line coverage, as a fraction |
 | `underTest.minMutationScore` | none | With it, `pitest` fails unless the tests catch at least this percentage of planted bugs |
 | `underTest.logging` | `true` | `false` adds neither the SLF4J API nor Log4j, for code that logs nothing and should publish no logging dependency |

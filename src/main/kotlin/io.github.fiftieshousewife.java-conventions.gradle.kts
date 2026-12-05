@@ -21,6 +21,7 @@ import io.github.fiftieshousewife.javaconventions.InfoLineFilter
 import io.github.fiftieshousewife.javaconventions.JavaPackages
 import io.github.fiftieshousewife.javaconventions.MutationSummaryTask
 import io.github.fiftieshousewife.javaconventions.PackageCycles
+import io.github.fiftieshousewife.javaconventions.PackagePrivacy
 import io.github.fiftieshousewife.javaconventions.SourcePatterns
 import io.github.fiftieshousewife.javaconventions.SpotBugsCheck
 import io.github.fiftieshousewife.javaconventions.TestOnlyCode
@@ -79,6 +80,9 @@ val underTest = extensions.create<UnderTestExtension>("underTest").apply {
     maxClassesPerPackage.convention(
         providers.gradleProperty("underTest.maxClassesPerPackage").orElse(version("max-classes-per-package"))
             .map { it.toInt() },
+    )
+    maxUntestedPaths.convention(
+        providers.gradleProperty("underTest.maxUntestedPaths").orElse(version("max-untested-paths")).map { it.toInt() },
     )
     minLineCoverage.convention(
         providers.gradleProperty("underTest.minLineCoverage").orElse(version("min-line-coverage"))
@@ -267,6 +271,16 @@ afterEvaluate {
                 limit {
                     counter = "LINE"
                     minimum = underTest.minLineCoverage.get()
+                }
+            }
+            // A complex method needs tests, however well the rest is covered: no method may leave more of its paths
+            // (its cyclomatic complexity) untested than underTest.maxUntestedPaths.
+            rule {
+                element = "METHOD"
+                limit {
+                    counter = "COMPLEXITY"
+                    value = "MISSEDCOUNT"
+                    maximum = underTest.maxUntestedPaths.get().toBigDecimal()
                 }
             }
         }
@@ -566,6 +580,51 @@ val testOnlyCodeAdvice = tasks.register("testOnlyCodeAdvice") {
 }
 tasks.named("check") {
     dependsOn(testOnlyCodeAdvice)
+}
+
+// ---------- Advice: what could be package-private, read from the compiled classes ----------
+// A public class or member is used from another package by a class of this project's or another project's code;
+// one used only in its own package could be package-private. Advice: a library's API is public for callers outside
+// the build, and code a framework calls by reflection looks unused.
+val packagePrivacyAdvice = tasks.register("packagePrivacyAdvice") {
+    group = "verification"
+    description = "Reports, without failing the build, public classes and members only their own package uses."
+    val style = underTest.codeStyle
+    onlyIf("underTest.codeStyle is not NONE") { style.get() != CodeStyleSource.NONE }
+    val subjects = files(sourceSetsForAdvice.named("main").map { it.output.classesDirs })
+    val users = files(provider {
+        pluginProjects().flatMap { other ->
+            other.extensions.getByType<SourceSetContainer>().map { it.output.classesDirs }
+        }
+    })
+    dependsOn(provider {
+        pluginProjects().flatMap { other ->
+            other.extensions.getByType<SourceSetContainer>().map { "${other.path}:${it.classesTaskName}" }
+        }
+    })
+    val compileClasspath = files(sourceSetsForAdvice.named("main").map { it.compileClasspath })
+    val excludes = underTest.codeStyleExcludes.zip(underTest.adviceExcludes) { style, advice -> style + advice }
+    val report = layout.buildDirectory.file("reports/advice/package-privacy.txt")
+    val root = rootDir
+    inputs.files(subjects, users).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(compileClasspath).withNormalizer(ClasspathNormalizer::class)
+    inputs.property("excludes", excludes)
+    outputs.file(report)
+    doLast {
+        val classes = SourcePatterns.files(subjects.files, "class", SourcePatterns.forClasses(excludes.get()))
+        val lines = PackagePrivacy.find(
+            classes, SourcePatterns.files(users.files, "class", emptyList()), compileClasspath.files,
+        )
+        report.get().asFile.apply { parentFile.mkdirs() }.writeText(lines.joinToString("\n", postfix = "\n"))
+        if (lines.isNotEmpty()) {
+            val path = report.get().asFile.relativeTo(root).invariantSeparatorsPath
+            val things = if (lines.size == 1) "1 public class or member is" else "${lines.size} are"
+            logger.warn("Advice: $things used only in its own package, so could be package-private; see $path")
+        }
+    }
+}
+tasks.named("check") {
+    dependsOn(packagePrivacyAdvice)
 }
 
 // ---------- Bugs and security bugs: SpotBugs with FindSecBugs, run from its command line ----------

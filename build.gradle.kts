@@ -1,6 +1,8 @@
 // The java-conventions plugin: the code-quality standards for all our Java, applied by each repo at a pinned version.
 // Its tool versions (from gradle/libs.versions.toml) and rule files go inside its jar, so a repo applying it reads
 // nothing of its own but an organisation's rule files, when it chooses them.
+import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApis
+import io.github.fiftieshousewife.javaconventions.SpotBugsCheck
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -10,6 +12,7 @@ plugins {
     alias(libs.plugins.nmcp)
     alias(libs.plugins.nmcp.aggregation)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.java.conventions.released)
 }
 
 // detekt checks this repo's own Kotlin, the plugin and its tests, as part of check. It's in this build only: the
@@ -21,12 +24,34 @@ detekt {
         "src/main/kotlin", "src/test/kotlin", "src/functionalTest/kotlin", "build.gradle.kts", "settings.gradle.kts",
     )
 }
+// The Kotlin targets Java 21 (below); detekt otherwise takes the JDK 25 toolchain's version, which it doesn't know.
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+    jvmTarget = "21"
+}
 configurations.matching { it.name == "detekt" }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.kotlin") {
             useVersion(libs.versions.detekt.kotlin.get())
         }
     }
+}
+
+// The plugin's last release checks this repo's own Java: the PMD rules in src/main/java. The checks that read compiled
+// classes read only the Java compiler's output; the rest is Kotlin and build scripts, which detekt checks.
+underTest {
+    logging = false
+}
+sourceSets.configureEach {
+    val javaClasses = java.classesDirectory
+    tasks.matching { it.name == getTaskName("forbiddenApis", null) }.withType<CheckForbiddenApis>().configureEach {
+        classesDirs = files(javaClasses)
+    }
+    tasks.matching { it.name == getTaskName("spotbugs", null) }.withType<SpotBugsCheck>().configureEach {
+        classesDirs.setFrom(javaClasses)
+    }
+}
+tasks.withType<JacocoReportBase>().configureEach {
+    classDirectories.setFrom(sourceSets.main.map { it.java.classesDirectory })
 }
 
 group = "io.github.fiftieshousewife"
@@ -39,11 +64,13 @@ base {
 dependencies {
     implementation(libs.gradle.forbiddenapis.plugin)
     implementation(libs.gradle.versions.plugin)
+    implementation(libs.asm)
     compileOnly(libs.pmd.java)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
+    testImplementation(libs.pmd.java)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
@@ -52,7 +79,7 @@ val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val toolVersions = listOf(
     "java", "junit", "assertj", "lombok", "slf4j", "log4j", "jacoco", "checkstyle", "pmd", "spotbugs", "findsecbugs",
     "pitest", "pitest-junit5", "min-line-coverage", "cpd-minimum-tokens", "cpd-advice-minimum-tokens",
-    "max-classes-per-package",
+    "max-classes-per-package", "max-untested-paths",
 )
 val generatedResources = layout.buildDirectory.dir("generated/versions")
 val writeVersions = tasks.register<WriteProperties>("writeVersions") {

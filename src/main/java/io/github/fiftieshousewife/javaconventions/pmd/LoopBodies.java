@@ -2,6 +2,7 @@ package io.github.fiftieshousewife.javaconventions.pmd;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,10 +29,8 @@ import net.sourceforge.pmd.lang.java.symbols.JVariableSymbol;
 import net.sourceforge.pmd.lang.java.types.JTypeMirror;
 import net.sourceforge.pmd.lang.java.types.TypeTestUtil;
 
-/**
- * What a for-each loop's body does, read from the code in it, leaving out lambdas and classes declared in it: their
- * returns, assignments and calls belong to them, not to the loop.
- */
+// What a for-each loop's body does, read from the code in it, leaving out lambdas and classes declared in it: their
+// returns, assignments and calls belong to them, not to the loop.
 final class LoopBodies {
 
     private static final Set<String> ADDING = Set.of("add", "addAll", "put", "putAll", "offer", "push");
@@ -39,11 +38,20 @@ final class LoopBodies {
     private LoopBodies() {
     }
 
-    /** Whether the loop is clearer as a loop than as a stream, for one of the reasons the advice leaves out. */
+    // Whether the loop is clearer as a loop than as a stream, for one of the reasons the advice leaves out. A loop with
+    // no body yet, as while the code is being written, is left alone.
     static boolean staysALoop(final ASTForeachStatement loop) {
-        final List<JavaNode> body = nodesOf(loop.getBody());
+        final ASTStatement statement = loop.getBody();
+        if (statement == null) {
+            return true;
+        }
+        final List<JavaNode> body = nodesOf(statement);
         return exitsEarly(body) || keepsARunningValue(loop, body) || throwsChecked(body)
-            || buildsOneString(loop.getBody()) || addsToSeveral(body);
+            || buildsOrFills(statement, body);
+    }
+
+    private static boolean buildsOrFills(final ASTStatement statement, final List<JavaNode> body) {
+        return buildsOneString(statement) || addsToSeveral(body);
     }
 
     private static List<JavaNode> nodesOf(final JavaNode root) {
@@ -113,21 +121,21 @@ final class LoopBodies {
 
     // The variable an `x.append(...)` statement, or a chain of them, appends to; "" for any other statement.
     private static String appendedTo(final ASTStatement statement) {
-        if (!(statement instanceof final ASTExpressionStatement expression)
-            || !(expression.getExpr() instanceof ASTMethodCall)) {
-            return "";
-        }
-        ASTExpression receiver = expression.getExpr();
+        return statement instanceof final ASTExpressionStatement expression
+            && expression.getExpr() instanceof final ASTMethodCall call ? appendedTo(call) : "";
+    }
+
+    private static String appendedTo(final ASTMethodCall last) {
+        ASTExpression receiver = last;
         while (receiver instanceof final ASTMethodCall call && "append".equals(call.getMethodName())) {
             receiver = call.getQualifier();
         }
-        return receiver instanceof final ASTNamedReferenceExpr reference && receiver != expression.getExpr()
-            ? reference.getName() : "";
+        return receiver != last && receiver instanceof final ASTNamedReferenceExpr reference ? reference.getName() : "";
     }
 
     private static boolean addsToSeveral(final List<JavaNode> body) {
         return body.stream().filter(ASTMethodCall.class::isInstance).map(ASTMethodCall.class::cast)
-            .filter(call -> ADDING.contains(call.getMethodName()) && call.getQualifier() != null)
-            .map(call -> call.getQualifier().getText().toString()).distinct().count() > 1;
+            .filter(call -> ADDING.contains(call.getMethodName())).map(ASTMethodCall::getQualifier)
+            .filter(Objects::nonNull).map(receiver -> receiver.getText().toString()).distinct().count() > 1;
     }
 }

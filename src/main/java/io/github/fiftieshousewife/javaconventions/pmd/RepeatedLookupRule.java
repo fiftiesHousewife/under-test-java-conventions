@@ -29,6 +29,8 @@ public class RepeatedLookupRule extends AbstractJavaRulechainRule {
 
     private static final Pattern LOOKUP = Pattern.compile("(get|is|has|contains|find|lookup|resolve)([A-Z].*)?");
     private static final Pattern SPACE = Pattern.compile("\\s+");
+    private static final List<Class<? extends ASTExpression>> PLAIN =
+        List.of(ASTVariableAccess.class, ASTThisExpression.class, ASTTypeExpression.class, ASTLiteral.class);
 
     /** Visits each method and constructor. */
     public RepeatedLookupRule() {
@@ -67,8 +69,7 @@ public class RepeatedLookupRule extends AbstractJavaRulechainRule {
     }
 
     private static boolean isPlain(final ASTExpression expression) {
-        return expression instanceof ASTVariableAccess || expression instanceof ASTThisExpression
-            || expression instanceof ASTTypeExpression || expression instanceof ASTLiteral
+        return PLAIN.stream().anyMatch(type -> type.isInstance(expression))
             || expression instanceof final ASTFieldAccess field && isPlain(field.getQualifier());
     }
 }

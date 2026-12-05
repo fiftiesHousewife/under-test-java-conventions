@@ -74,6 +74,12 @@ abstract class UnderTestExtension {
     /** With `false`, a test JVM doesn't start with Mockito's agent, and Mockito attaches it itself as it runs. */
     abstract val mockitoAgent: Property<Boolean>
 
+    /**
+     * Testing evidence: the most paths through one method (counted as its cyclomatic complexity) that no test may run
+     * (2 unless changed). A simple method passes untested; a complex one needs tests.
+     */
+    abstract val maxUntestedPaths: Property<Int>
+
     /** The most classes a package may hold, in any source set (20 unless changed). */
     abstract val maxClassesPerPackage: Property<Int>
 
