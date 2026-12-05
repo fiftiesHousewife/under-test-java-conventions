@@ -70,4 +70,4 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0060](0060-detekt-checks-this-repos-own-kotlin-and-nothing-of-it-reaches-a-repo-applying-the-plugin.md) | detekt checks this repo's own Kotlin, and nothing of it reaches a repo applying the plugin | Build | accepted |
 | [0061](0061-check-works-with-gradles-configuration-cache.md) | check works with Gradle's configuration cache | Build | accepted |
 | [0062](0062-a-test-jvm-on-jdk-21-or-later-starts-with-mockitos-agent-when-its-mockito-has-one.md) | A test JVM on JDK 21 or later starts with Mockito's agent, when its Mockito has one | Build | accepted |
-| [0063](0063-a-project-can-be-left-out-of-the-copy-paste-check-across-projects.md) | A project can be left out of the copy-paste check across projects | Settings | proposed |
+| [0063](0063-a-project-can-be-left-out-of-the-copy-paste-check-across-projects.md) | A project can be left out of the copy-paste check across projects | Settings | accepted |
