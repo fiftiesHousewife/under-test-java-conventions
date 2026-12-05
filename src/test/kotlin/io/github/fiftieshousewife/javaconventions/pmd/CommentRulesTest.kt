@@ -74,6 +74,29 @@ class CommentRulesTest {
         assertThat(PmdRuns.failing("CommentSaysOnlyTheCode", restating)).containsExactly(20, 22)
     }
 
+    // A comment is about the next line of code, past blank lines and other comments; one at the end of the file is
+    // about nothing, so says more than it.
+    private val spaced = """
+        package com.example;
+
+        public class Counter {
+            private int count;
+
+            public void add() {
+                // count
+
+                // increment the count
+                count++;
+            }
+        }
+        // the end
+    """
+
+    @Test
+    fun `a comment is compared with the next code, past blank lines and comments, and one at the end with none`() {
+        assertThat(PmdRuns.failing("CommentSaysOnlyTheCode", spaced)).containsExactly(7, 9)
+    }
+
     @Test
     fun `comments that say more than the code are not reported`() {
         assertThat(

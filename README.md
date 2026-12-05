@@ -34,7 +34,7 @@ pluginManagement {
 
 // build.gradle.kts
 plugins {
-    id("io.github.fiftieshousewife.java-conventions") version "0.7.2"
+    id("io.github.fiftieshousewife.java-conventions") version "0.8.0"
 }
 ```
 

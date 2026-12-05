@@ -102,4 +102,86 @@ class AdviceRulesTest {
     fun `a lookup with plain arguments made twice is advised once, at its second appearance`() {
         assertThat(PmdRuns.advice("RepeatedLookup", lookups)).containsExactly(7)
     }
+
+    // Each loop marked "advised" is worth a stream; the others stay loops.
+    private val moreLoops = """
+        package com.example;
+
+        import java.util.List;
+
+        public class MoreLoops {
+            private int seen;
+
+            public void stops(final List<String> names) {
+                for (final String name : names) {
+                    if (name.isEmpty()) {
+                        break;
+                    }
+                }
+            }
+
+            public void skips(final List<String> names) {
+                for (final String name : names) {
+                    if (name.isEmpty()) {
+                        continue;
+                    }
+                    seen++;
+                }
+            }
+
+            public void refuses(final List<String> names) {
+                for (final String name : names) {
+                    if (name.isEmpty()) {
+                        throw new IllegalArgumentException("a name is empty");
+                    }
+                }
+            }
+
+            public void countsInAField(final List<String> names) {
+                for (final String name : names) { // advised
+                    this.seen = name.length();
+                }
+            }
+
+            public void fillsAnArray(final List<String> names, final int[] lengths) {
+                for (final String name : names) { // advised
+                    lengths[0] = name.length();
+                }
+            }
+
+            public void keepsItsOwn(final List<String> names) {
+                for (final String name : names) { // advised
+                    int length = 0;
+                    length = name.length();
+                    System.identityHashCode(length);
+                }
+            }
+
+            public String appends(final List<String> names) {
+                final StringBuilder text = new StringBuilder();
+                for (final String name : names)
+                    text.append(name);
+                return text.toString();
+            }
+
+            public void appendsToTwo(final List<String> names, final StringBuilder a, final StringBuilder b) {
+                for (final String name : names) { // advised
+                    a.append(name);
+                    b.append(name);
+                }
+            }
+
+            public void doesNothing(final List<String> names) {
+                for (final String name : names) { // advised
+                }
+            }
+        }
+    """
+
+    @Test
+    fun `loops that exit early, keep a value or build one string stay loops, and the rest are advised`() {
+        val advised = moreLoops.trimIndent().lines().withIndex()
+            .filter { (_, line) -> line.endsWith("// advised") }.map { (index, _) -> index + 1 }
+        assertThat(PmdRuns.advice("PreferStreamsToForEachLoops", moreLoops)).isEqualTo(advised)
+    }
 }
