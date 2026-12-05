@@ -39,7 +39,7 @@ class ErrorHandlingTest {
             }
 
             public boolean isNothing(final String text) {
-                return text.equals(null);
+                return text.isEmpty();
             }
 
             public String toString() {
@@ -88,7 +88,7 @@ class ErrorHandlingTest {
             .buildAndFail("pmdMain", "pmdTest", "--continue").output
         assertAll(
             listOf(
-                "PreserveStackTrace", "AvoidThrowingRawExceptionTypes", "AvoidRethrowingException", "EqualsNull",
+                "PreserveStackTrace", "AvoidThrowingRawExceptionTypes", "AvoidRethrowingException",
                 "MissingOverride", "JUnitJupiterTestShouldBePackagePrivate", "DetachedTestCase",
                 "UnitTestShouldUseTestAnnotation", "UnnecessaryBooleanAssertion",
             ).map { rule -> Executable { assertThat(output).contains("\t$rule:\t") } },

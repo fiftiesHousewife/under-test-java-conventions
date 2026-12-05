@@ -31,7 +31,6 @@
     <rule ref="category/java/design.xml/AvoidThrowingRawExceptionTypes"/>
     <rule ref="category/java/design.xml/AvoidRethrowingException"/>
     <rule ref="category/java/bestpractices.xml/MissingOverride"/>
-    <rule ref="category/java/errorprone.xml/EqualsNull"/>
 
     <!-- A test runs, and checks something: record 0069. -->
     <rule ref="category/java/bestpractices.xml/UnitTestShouldUseTestAnnotation"/>

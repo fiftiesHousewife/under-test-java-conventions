@@ -8,7 +8,7 @@ group: Bugs and APIs
 
 ## Context and Problem Statement
 
-Error handling is where AI-written code most often goes wrong, by reviews of such code: an exception rethrown without the one it caught, so the stack trace that would explain a failure is lost; a raw `RuntimeException` thrown, which a caller can't tell from any other; a caught exception rethrown unchanged, which does nothing; `equals(null)`, which is always false; and a method meant to override another missing `@Override`, so a misspelt name silently overrides nothing. Catching `Exception` or `RuntimeException` hides failures too, but it is often deliberate at a boundary: code running inside another program, or reflection where any failure means "not available".
+Error handling is where AI-written code most often goes wrong, by reviews of such code: an exception rethrown without the one it caught, so the stack trace that would explain a failure is lost; a raw `RuntimeException` thrown, which a caller can't tell from any other; a caught exception rethrown unchanged, which does nothing; and a method meant to override another missing `@Override`, so a misspelt name silently overrides nothing. Catching `Exception` or `RuntimeException` hides failures too, but it is often deliberate at a boundary: code running inside another program, or reflection where any failure means "not available".
 
 ## Considered Options
 
@@ -18,7 +18,7 @@ Error handling is where AI-written code most often goes wrong, by reviews of suc
 
 ## Decision Outcome
 
-PMD's `PreserveStackTrace`, `AvoidThrowingRawExceptionTypes`, `AvoidRethrowingException`, `EqualsNull` and `MissingOverride` fail the build. `AvoidCatchingGenericException` is advice. A switch case falling through needs no rule: the compiler warns of it, and every warning is an error ([record 0013](0013-compiled-on-java-25-with-every-warning-an-error.md)).
+PMD's `PreserveStackTrace`, `AvoidThrowingRawExceptionTypes`, `AvoidRethrowingException` and `MissingOverride` fail the build. `AvoidCatchingGenericException` is advice. Two slips need no PMD rule: a switch case falling through, which the compiler warns of, every warning an error ([record 0013](0013-compiled-on-java-25-with-every-warning-an-error.md)); and `equals(null)`, which Error Prone refuses as the code compiles ([record 0070](0070-error-prone-checks-the-code-as-it-compiles.md)).
 
 ### Consequences
 
