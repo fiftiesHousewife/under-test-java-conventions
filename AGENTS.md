@@ -17,6 +17,8 @@ Cite nothing outside this repo: a record, a comment or the README stands on what
 | `src/functionalTest/kotlin/` | Functional tests: sample projects built with Gradle TestKit; `StyleBreaches`, `ApiBreaches`, `RuleRequestBreaches` and `CommentBreaches` hold a sample breaking each rule |
 | `src/test/kotlin/` | Unit tests of the plugin's classes |
 | `docs/decisions/` | This repo's decision records: why each rule, limit and tool is what it is |
+| `docs/guides/` | The guides the README links: the standards, settings, what else it sets up, moving to it, common breaches, running in a sandbox |
+| `docs/backlog/` | Plans not yet decided |
 | `docs/releases/` | Each release's notes, `<version>.md`, which the release workflow puts on its GitHub release |
 | `.github/skills/` | Skills for working here, such as writing a decision record (linked into `.claude/skills/` for Claude Code) |
 | `apm.yml` | Skills installed by APM for maintaining this repo: grilling, and grill-with-docs with domain-modeling, which grill a plan and record what it settles. Each decision goes in `docs/decisions/`, in the form of [the template](docs/decisions/template.md) and [the skill](.github/skills/write-a-decision-record/SKILL.md) (not domain-modeling's `docs/adr/`), and each term in `GLOSSARY.md`. The maintainer runs `apm install`, as it fetches from GitHub |
@@ -26,7 +28,8 @@ Cite nothing outside this repo: a record, a comment or the README stands on what
   ([how](.github/skills/write-a-decision-record/SKILL.md)); the change names it.
 * Every rule has a functional test with a sample it fails, and the clean sample still passes. A setting has a test
   that changes it. A sample must compile with no warning: the build treats warnings as errors.
-* The README's tables of standards and settings, and the decision records, say the same as the plugin.
+* The [standards](docs/guides/standards.md) and [settings](docs/guides/settings.md) guides, and the decision records,
+  say the same as the plugin; the README keeps its shape ([record 0072](docs/decisions/0072-the-readme-is-the-front-door-with-the-detail-in-guides.md)).
 * Nothing in the plugin reads the applying repo's version catalogue or quality files, except an organisation's rule
   files when it chooses them.
 
@@ -56,7 +59,7 @@ publishes that version to Maven Central and makes a GitHub release, with `docs/r
 there is one. It needs four repository secrets: `CENTRAL_PORTAL_USERNAME` and `CENTRAL_PORTAL_PASSWORD` (a Central
 Portal user token), and `SIGNING_KEY` and `SIGNING_KEY_PASSWORD` (an ASCII-armoured PGP private key and its
 passphrase). A release on Maven Central can't be changed or removed. The tag's version is published, whatever
-`gradle.properties` says. Then set the README's "Using it" to the released version, and raise `version` in
+`gradle.properties` says. Then set the README's "Quick start" to the released version, and raise `version` in
 `gradle.properties` to the next one.
 
 ## Before you finish

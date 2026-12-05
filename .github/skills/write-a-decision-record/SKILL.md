@@ -22,7 +22,8 @@ the commit names it.
 5. **Cite nothing outside this repo.** Each record stands on what the plugin does and why.
 6. **Update the folder's README:** add the record's row to the table, with its group and status.
 7. **The rule and its test go with the record.** Every rule has a functional test with a sample it fails, the clean
-   sample still passes, and the README's table of standards says the same as the record.
+   sample still passes, and [the standards guide](../../../docs/guides/standards.md) (or the settings guide, for a
+   setting) says the same as the record, with a link to it.
 
 ## Discussing a standard with a person
 Ask one question at a time, with the recommended option first, and write the answers into the record only once the

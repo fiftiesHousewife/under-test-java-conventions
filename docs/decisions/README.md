@@ -79,3 +79,5 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0069](0069-a-test-runs-and-checks-something.md) | A test runs, and checks something | Tests | accepted |
 | [0070](0070-error-prone-checks-the-code-as-it-compiles.md) | Error Prone checks the code as it compiles | Bugs and APIs | accepted |
 | [0071](0071-nullaway-checks-code-marked-nullmarked.md) | NullAway checks code marked @NullMarked | Bugs and APIs | accepted |
+| [0072](0072-the-readme-is-the-front-door-with-the-detail-in-guides.md) | The README is the front door, in a set order, with the detail in guides | Build | accepted |
+| [0073](0073-skills-for-maintaining-this-repo-come-from-apm-pinned-to-a-release.md) | Skills for maintaining this repo come from APM, pinned to a release, and record decisions in this repo's form | Build | accepted |
