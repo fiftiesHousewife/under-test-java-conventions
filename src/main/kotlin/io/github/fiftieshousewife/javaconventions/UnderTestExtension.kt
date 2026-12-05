@@ -64,6 +64,13 @@ abstract class UnderTestExtension {
     /** With `true`, each test's result shows even in a quiet build (`--quiet`), failures without stack traces. */
     abstract val listEachTest: Property<Boolean>
 
+    /**
+     * With `false`, this project's main code is left out of the copy-paste check across a build's projects
+     * (`cpdAcrossProjects`), for code meant to read alone, such as independent examples; its own `cpdCheck`, Checkstyle
+     * and PMD still check it.
+     */
+    abstract val copiesAcrossProjects: Property<Boolean>
+
     /** With `false`, a test JVM doesn't start with Mockito's agent, and Mockito attaches it itself as it runs. */
     abstract val mockitoAgent: Property<Boolean>
 

@@ -73,6 +73,9 @@ val underTest = extensions.create<UnderTestExtension>("underTest").apply {
     )
     listEachTest.convention(providers.gradleProperty("underTest.listEachTest").map { it.toBoolean() }.orElse(false))
     mockitoAgent.convention(providers.gradleProperty("underTest.mockitoAgent").map { it.toBoolean() }.orElse(true))
+    copiesAcrossProjects.convention(
+        providers.gradleProperty("underTest.copiesAcrossProjects").map { it.toBoolean() }.orElse(true),
+    )
     maxClassesPerPackage.convention(
         providers.gradleProperty("underTest.maxClassesPerPackage").orElse(version("max-classes-per-package"))
             .map { it.toInt() },
@@ -461,9 +464,12 @@ val cpdAcrossProjects = tasks.register<JavaExec>("cpdAcrossProjects") {
     val checksHere = projects.size > 1 && projects.first() == thisProject
     onlyIf("this is the first of several projects applying the plugin") { checksHere }
     val groups = if (checksHere) {
+        // A project with underTest.copiesAcrossProjects = false brings no code to this run.
         projects.map { other ->
-            other.files(other.extensions.getByType<SourceSetContainer>()["main"].java.srcDirs) to
-                other.extensions.getByType<UnderTestExtension>().codeStyleExcludes
+            val settings = other.extensions.getByType<UnderTestExtension>()
+            val folders = other.extensions.getByType<SourceSetContainer>()["main"].java.srcDirs
+            other.files(settings.copiesAcrossProjects.map { if (it) folders else emptySet() }) to
+                settings.codeStyleExcludes
         }
     } else {
         emptyList()

@@ -51,4 +51,12 @@ class CopyPasteAcrossProjectsTest {
         val result = twoProjects(dir, scorer("second")).buildAndFail("cpdAcrossProjects", "--continue")
         assertThat(result.task(":second:cpdAcrossProjects")?.outcome).isEqualTo(TaskOutcome.SKIPPED)
     }
+
+    @Test
+    fun `a project with copiesAcrossProjects off is left out of the check across projects`(@TempDir dir: File) {
+        val project = twoProjects(dir, scorer("second"))
+        project.file("second/build.gradle.kts").appendText("underTest { copiesAcrossProjects = false }\n")
+        val result = project.build(":first:cpdAcrossProjects", ":second:cpdCheck")
+        assertThat(result.task(":first:cpdAcrossProjects")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    }
 }

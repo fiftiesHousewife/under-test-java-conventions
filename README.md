@@ -87,6 +87,7 @@ attaching at run time; with an older JDK or Mockito, Mockito attaches it itself.
 | `underTest.checkstyleConfig`, `underTest.pmdRuleset`, `underTest.forbiddenApiSignatures` | none | The organisation's files, with `ORGANISATION` |
 | `underTest.codeStyleExcludes` | none | Paths the code-quality checks leave out, as Ant-style patterns from the source folder (`**/legacy/**`, `**/*WeakTest.java`): code kept below the standards on purpose. It is how a file is left out of `checkPackageCycles`, which has no exclusion of its own. A Gradle property separates them with commas |
 | `underTest.adviceExcludes` | none | Paths the advice (`pmdAdvice`, `cpdAdvice`, `testOnlyCodeAdvice`) leaves out, on top of `codeStyleExcludes`, the same patterns: code the advice would be wrong for, such as code where a stream isn't safe. The failing checks still see it |
+| `underTest.copiesAcrossProjects` | `true` | `false` leaves this project's main code out of the copy-paste check across projects (`cpdAcrossProjects`), for projects meant to read alone, such as independent examples; its own `cpdCheck`, Checkstyle and PMD still check it |
 | `underTest.spotbugsExcludeFilter` | none | A SpotBugs filter file of findings to leave out, kept in the repo |
 | `underTest.cpdMinimumTokens` | `50` | The fewest copied tokens that fail the copy-paste check |
 | `underTest.integrationTestsMaySkip` | `false` | `true` lets an integration test that didn't run pass in CI, for a runner that can't give the tests what they need, such as one whose containers aren't the kind the tests start |
