@@ -76,8 +76,9 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0066](0066-the-plugin-checks-its-own-java-with-its-last-release.md) | The plugin checks its own Java with its last release | Build | accepted |
 | [0067](0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md) | No unsafe, deprecated or internal JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |
 | [0068](0068-an-error-is-handled-with-its-cause-kept.md) | An error is handled with its cause kept, and catching everything is advice | Bugs and APIs | accepted |
-| [0069](0069-a-test-runs-and-checks-something.md) | A test runs, and checks something | Tests | accepted |
+| [0069](0069-a-test-runs-and-checks-something.md) | A test runs, and checks something | Tests | replaced by 0074 |
 | [0070](0070-error-prone-checks-the-code-as-it-compiles.md) | Error Prone checks the code as it compiles | Bugs and APIs | accepted |
 | [0071](0071-nullaway-checks-code-marked-nullmarked.md) | NullAway checks code marked @NullMarked | Bugs and APIs | accepted |
 | [0072](0072-the-readme-is-the-front-door-with-the-detail-in-guides.md) | The README is the front door, in a set order, with the detail in guides | Build | accepted |
 | [0073](0073-skills-for-maintaining-this-repo-come-from-apm-pinned-to-a-release.md) | Skills for maintaining this repo come from APM, pinned to a release, and record decisions in this repo's form | Build | accepted |
+| [0074](0074-a-test-runs-and-checks-something-and-a-lincheck-test-may-be-public.md) | A test runs and checks something, and a Lincheck test may be public | Tests | accepted |

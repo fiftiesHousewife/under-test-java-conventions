@@ -37,7 +37,7 @@ without failing the build. How to mark a deliberate exception: [moving to the pl
 | Standard | Checked by | Why |
 |---|---|---|
 | Exactly one assertion statement per test (one `assertThat` chain, one `verify`, or one `assertAll`); a test with none fails; a test library's own assertion call counts | PMD | [0004](../decisions/0004-a-test-makes-exactly-one-assertion.md), [0027](../decisions/0027-a-test-librarys-own-assertion-call-counts-as-the-tests-assertion.md), [0028](../decisions/0028-junits-fail-counts-as-the-tests-assertion.md) |
-| A test runs and checks something: no test method missing `@Test`, no assertion of a constant; JUnit 5 tests package-private | PMD | [0069](../decisions/0069-a-test-runs-and-checks-something.md) |
+| A test runs and checks something: no test method missing `@Test`, no assertion of a constant; JUnit 5 tests package-private, except a Lincheck test | PMD | [0074](../decisions/0074-a-test-runs-and-checks-something-and-a-lincheck-test-may-be-public.md) |
 
 ## Duplication and structure
 
@@ -53,6 +53,12 @@ without failing the build. How to mark a deliberate exception: [moving to the pl
 |---|---|---|
 | Line coverage at least 80%; code with no tests fails; no method leaves more than two of its paths untested | JaCoCo | [0010](../decisions/0010-line-coverage-at-least-80-percent.md), [0064](../decisions/0064-a-complex-method-has-tests.md) |
 | Mutation testing available (`pitest`), with an optional minimum score | PIT | [0015](../decisions/0015-mutation-testing-is-available-not-required.md), [0025](../decisions/0025-a-repo-can-require-a-minimum-mutation-score.md), [0029](../decisions/0029-a-repo-can-run-mutation-testing-in-check.md) |
+
+JaCoCo names a method that fails the coverage checks as the compiler does. `Basket.total(int)` is a method; a lambda is
+named for the method it is written in, as `lambda$total$0` (the first lambda in `total`), and `lambda$static$0` is one
+in a static field's value or a static block. `<init>` is a constructor, and `<clinit>` the class's static
+initialisation. The number counts the lambdas of the class, so the source position is in the report:
+`build/reports/jacoco/test/html`.
 
 ## Style
 

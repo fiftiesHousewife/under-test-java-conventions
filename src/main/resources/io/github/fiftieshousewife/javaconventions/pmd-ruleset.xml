@@ -36,7 +36,13 @@
     <rule ref="category/java/bestpractices.xml/UnitTestShouldUseTestAnnotation"/>
     <rule ref="category/java/errorprone.xml/DetachedTestCase"/>
     <rule ref="category/java/errorprone.xml/UnnecessaryBooleanAssertion"/>
-    <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
+    <!-- Except a Lincheck test (methods annotated @Operation), which Lincheck creates by reflection, so must be public. -->
+    <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate">
+        <properties>
+            <property name="violationSuppressXPath"
+                      value="./ancestor-or-self::ClassDeclaration[.//Annotation[@SimpleName = 'Operation']]"/>
+        </properties>
+    </rule>
 
     <rule name="FullyQualifiedNameWhereAnImportBelongs"
           language="java"

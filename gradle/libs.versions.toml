@@ -15,8 +15,8 @@ log4j = "2.26.1"
 
 # Quality tools the plugin applies
 jacoco = "0.8.16"
-checkstyle = "14.4.0"
-pmd = "7.29.0"
+checkstyle = "14.5.0"
+pmd = "7.30.0"
 spotbugs = "4.10.5"
 findsecbugs = "1.14.0"
 pitest = "1.30.2"

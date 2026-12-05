@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by 0074
 decision-makers: Maintainers
 group: Tests
 ---

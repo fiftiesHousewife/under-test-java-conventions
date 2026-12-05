@@ -634,7 +634,8 @@ val packagePrivacyAdvice = tasks.register("packagePrivacyAdvice") {
     description = "Reports, without failing the build, public classes and members only their own package uses."
     val style = underTest.codeStyle
     onlyIf("underTest.codeStyle is not NONE") { style.get() != CodeStyleSource.NONE }
-    val subjects = files(sourceSetsForAdvice.named("main").map { it.output.classesDirs })
+    // The Java compiler's classes only: Kotlin in the same project has its own idea of visibility.
+    val subjects = files(sourceSetsForAdvice.named("main").map { it.java.classesDirectory })
     val users = files(provider {
         pluginProjects().flatMap { other ->
             other.extensions.getByType<SourceSetContainer>().map { it.output.classesDirs }
