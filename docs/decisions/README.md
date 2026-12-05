@@ -63,9 +63,9 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0053](0053-a-javadoc-first-sentence-says-more-than-the-name-it-documents.md) | A Javadoc comment's first sentence says more than the name it documents | Comments | accepted |
 | [0054](0054-a-comment-says-more-than-the-code-it-is-about.md) | A // comment says more than the code it is about | Comments | accepted |
 | [0055](0055-a-deliberate-forbidden-api-use-is-marked-with-any-suppressforbidden-annotation.md) | A deliberate use of a forbidden API is marked with any annotation named SuppressForbidden | Bugs and APIs | accepted |
-| [0056](0056-a-standard-changes-only-by-a-decision-record-which-cites-nothing-outside-this-repo.md) | A standard changes only by a decision record, and the records cite nothing outside this repo | Build | proposed |
-| [0057](0057-every-rule-has-a-functional-test-a-sample-that-breaks-it-and-clean-code-that-passes.md) | Every rule has a functional test: a sample that breaks it, and clean code that passes | Build | proposed |
-| [0058](0058-the-plugin-is-tested-as-published-on-the-current-gradle-and-the-oldest-it-supports.md) | The plugin is tested as published, on the current Gradle and the oldest it supports | Build | proposed |
-| [0059](0059-a-version-tag-releases-the-plugin-to-maven-central-with-that-versions-release-notes.md) | A version tag releases the plugin to Maven Central, with that version's release notes | Build | proposed |
-| [0060](0060-detekt-checks-this-repos-own-kotlin-and-nothing-of-it-reaches-a-repo-applying-the-plugin.md) | detekt checks this repo's own Kotlin, and nothing of it reaches a repo applying the plugin | Build | proposed |
-| [0061](0061-check-works-with-gradles-configuration-cache.md) | check works with Gradle's configuration cache | Build | proposed |
+| [0056](0056-a-standard-changes-only-by-a-decision-record-which-cites-nothing-outside-this-repo.md) | A standard changes only by a decision record, and the records cite nothing outside this repo | Build | accepted |
+| [0057](0057-every-rule-has-a-functional-test-a-sample-that-breaks-it-and-clean-code-that-passes.md) | Every rule has a functional test: a sample that breaks it, and clean code that passes | Build | accepted |
+| [0058](0058-the-plugin-is-tested-as-published-on-the-current-gradle-and-the-oldest-it-supports.md) | The plugin is tested as published, on the current Gradle and the oldest it supports | Build | accepted |
+| [0059](0059-a-version-tag-releases-the-plugin-to-maven-central-with-that-versions-release-notes.md) | A version tag releases the plugin to Maven Central, with that version's release notes | Build | accepted |
+| [0060](0060-detekt-checks-this-repos-own-kotlin-and-nothing-of-it-reaches-a-repo-applying-the-plugin.md) | detekt checks this repo's own Kotlin, and nothing of it reaches a repo applying the plugin | Build | accepted |
+| [0061](0061-check-works-with-gradles-configuration-cache.md) | check works with Gradle's configuration cache | Build | accepted |
