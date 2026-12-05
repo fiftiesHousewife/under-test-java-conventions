@@ -28,9 +28,12 @@ object PackageCycles {
             .sortedBy { it.first() }
     }
 
-    // The longest of the packages that the imported name is in, or is.
+    // The package of the imported type, when it is one of the source set's: the name up to the type, whose name, like
+    // a nested type's or a static member's after it, starts with a capital. Never an enclosing package: an import from
+    // a package the source set doesn't have, such as main code's from a test, is no use of its parent.
     private fun packageOf(name: String, packages: Set<String>): String? =
-        generateSequence(name) { it.substringBeforeLast('.', "").ifEmpty { null } }.firstOrNull { it in packages }
+        name.split('.').takeWhile { it.firstOrNull()?.isLowerCase() == true }.joinToString(".")
+            .takeIf { it in packages }
 
     /** Tarjan's strongly connected components of a directed graph. */
     private class StronglyConnected(private val edges: Map<String, Set<String>>) {

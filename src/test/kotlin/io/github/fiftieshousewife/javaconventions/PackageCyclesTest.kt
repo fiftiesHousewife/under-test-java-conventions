@@ -36,4 +36,15 @@ class PackageCyclesTest {
         )
         assertThat(cycles).containsExactly(listOf("a", "b", "c"))
     }
+
+    @Test
+    fun `an import from a package the source set lacks is no use of its parent package`() {
+        val cycles = PackageCycles.cyclesIn(
+            listOf(
+                source("com.example.masking", "com.example.masking.testdata.TestData"),
+                source("com.example.masking.testdata", "com.example.masking.capture.Capture"),
+            ),
+        )
+        assertThat(cycles).isEmpty()
+    }
 }
