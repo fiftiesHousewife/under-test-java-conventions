@@ -8,3 +8,6 @@ apm_modules/
 .claude/skills/grilling/
 .claude/skills/grill-with-docs/
 .claude/skills/domain-modeling/
+.agents/skills/grilling/
+.agents/skills/grill-with-docs/
+.agents/skills/domain-modeling/
