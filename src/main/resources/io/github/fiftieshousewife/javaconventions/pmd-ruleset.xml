@@ -6,9 +6,9 @@
     <description>
         The failing rules: complexity limits, the parameter limit, unused code, try-with-resources, no fully qualified
         name where an import belongs, no statement that only calls a getter, no array as a parameter object, no
-        comment that says only what the code says, and the test standard that a test makes exactly one assertion
-        statement (several checks in one assertAll). Why each: docs/decisions. Advice that is reported but doesn't
-        fail the build is in pmd-advice.xml.
+        comment that says only what the code says, errors handled with their cause kept, tests that run and check
+        something, and the test standard that a test makes exactly one assertion statement (several checks in one
+        assertAll). Why each: docs/decisions. Advice that is reported but doesn't fail the build is in pmd-advice.xml.
     </description>
 
     <rule ref="category/java/errorprone.xml/AvoidFieldNameMatchingMethodName"/>
@@ -25,6 +25,19 @@
 
     <!-- A name its import makes plain is written plainly. -->
     <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName"/>
+
+    <!-- Errors handled with their cause kept, and the slips that hide one: record 0068. -->
+    <rule ref="category/java/bestpractices.xml/PreserveStackTrace"/>
+    <rule ref="category/java/design.xml/AvoidThrowingRawExceptionTypes"/>
+    <rule ref="category/java/design.xml/AvoidRethrowingException"/>
+    <rule ref="category/java/bestpractices.xml/MissingOverride"/>
+    <rule ref="category/java/errorprone.xml/EqualsNull"/>
+
+    <!-- A test runs, and checks something: record 0069. -->
+    <rule ref="category/java/bestpractices.xml/UnitTestShouldUseTestAnnotation"/>
+    <rule ref="category/java/errorprone.xml/DetachedTestCase"/>
+    <rule ref="category/java/errorprone.xml/UnnecessaryBooleanAssertion"/>
+    <rule ref="category/java/bestpractices.xml/JUnitJupiterTestShouldBePackagePrivate"/>
 
     <rule name="FullyQualifiedNameWhereAnImportBelongs"
           language="java"

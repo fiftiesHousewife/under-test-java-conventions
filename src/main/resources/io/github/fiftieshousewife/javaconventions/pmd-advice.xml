@@ -51,4 +51,7 @@
             </property>
         </properties>
     </rule>
+
+    <!-- Catching Exception, RuntimeException, Throwable or Error is advice: often deliberate at a boundary. Record 0068. -->
+    <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
 </ruleset>

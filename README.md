@@ -58,10 +58,12 @@ SpotBugs' (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have 
 | No bug patterns or security bugs | SpotBugs with FindSecBugs |
 | No unsafe, deprecated or internal JDK APIs (the JDK's exported APIs outside Java SE, such as its HTTP server, are allowed), no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches` compiling a regular expression on every call; a deliberate use is marked with an annotation named `SuppressForbidden`, from any package | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
 | Resources closed by try-with-resources, not by hand in `finally` | PMD |
+| Errors handled with their cause kept: no rethrow dropping the caught exception, no raw `RuntimeException`, no pointless rethrow, no `equals(null)`, `@Override` where a method overrides | PMD |
+| A test runs and checks something: no test method missing `@Test`, no assertion of a constant; JUnit 5 tests package-private | PMD |
 | Line coverage at least 80% (raise it with `underTest.minLineCoverage`); code with no tests fails too; no method leaves more than two of its paths untested (`underTest.maxUntestedPaths`) | JaCoCo |
 | Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions and returns; static fields, then instance fields, then constructors, then methods | Checkstyle |
 | A type written by its simple name, imported, unless another type shares that name; no array read only by constant indexes as a parameter object | PMD |
-| Advice, never failing the build: a stream or `forEach` rather than a for-each loop (not one that exits early, keeps a running value, calls what throws a checked exception, builds one string or fills several collections); a lookup made once, not repeated; `split` with a constant `Pattern` | PMD, in `pmdAdvice` |
+| Advice, never failing the build: catching `Exception`, `RuntimeException`, `Throwable` or `Error`; a stream or `forEach` rather than a for-each loop (not one that exits early, keeps a running value, calls what throws a checked exception, builds one string or fills several collections); a lookup made once, not repeated; `split` with a constant `Pattern` | PMD, in `pmdAdvice` |
 | Advice, never failing the build: copies of 25 tokens or more; main-code methods only tests call; public classes and members only their own package uses, which could be package-private | `cpdAdvice`, `testOnlyCodeAdvice`, `packagePrivacyAdvice` |
 
 It also sets Java 25 by toolchain (a repo may still build for an older Java with `options.release`), compiles with

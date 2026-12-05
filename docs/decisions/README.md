@@ -75,3 +75,5 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0065](0065-public-code-only-its-own-package-uses-is-advice.md) | Public code only its own package uses is advice: it could be package-private | Duplication and structure | accepted |
 | [0066](0066-the-plugin-checks-its-own-java-with-its-last-release.md) | The plugin checks its own Java with its last release | Build | accepted |
 | [0067](0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md) | No unsafe, deprecated or internal JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |
+| [0068](0068-an-error-is-handled-with-its-cause-kept.md) | An error is handled with its cause kept, and catching everything is advice | Bugs and APIs | accepted |
+| [0069](0069-a-test-runs-and-checks-something.md) | A test runs, and checks something | Tests | accepted |
