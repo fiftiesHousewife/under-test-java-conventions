@@ -80,7 +80,14 @@ class ForbiddenApisEverywhereTest {
                 }
                 """,
             )
-            .build("forbiddenApisMain")
+            .build("forbiddenApisMain", "--configuration-cache")
         assertThat(result.task(":forbiddenApisMain")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    }
+
+    @Test
+    fun `the bundled JDK signatures are checked with the configuration cache too`(@TempDir dir: File) {
+        val result = SampleProject(dir).main("com/example/Formats.java", format)
+            .buildAndFail("forbiddenApisMain", "--configuration-cache")
+        assertThat(result.output).contains("java.lang.String#format(java.lang.String,java.lang.Object[])")
     }
 }

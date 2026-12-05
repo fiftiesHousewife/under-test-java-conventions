@@ -344,6 +344,11 @@ afterEvaluate {
         if (!usesOrganisationFile) {
             signaturesURLs = setOf(bundled.getResource("forbidden-signatures.txt")!!)
         }
+        // forbiddenapis gives each check its extension's settings by convention, which the configuration cache
+        // doesn't keep: a cached build would check no bundled JDK signatures and honour no suppressing annotation.
+        // Set on the check itself, they are stored with it.
+        bundledSignatures = bundledSignatures.toSet()
+        suppressAnnotations = suppressAnnotations.toSet()
     }
 }
 
