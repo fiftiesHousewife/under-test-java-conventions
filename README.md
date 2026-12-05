@@ -1,7 +1,7 @@
 # java-conventions
 
 [![build](https://img.shields.io/github/actions/workflow/status/fiftiesHousewife/under-test-java-conventions/build.yml?branch=main&label=build)](https://github.com/fiftiesHousewife/under-test-java-conventions/actions/workflows/build.yml)
-[![maven central](https://img.shields.io/maven-central/v/io.github.fiftieshousewife/java-conventions?label=maven%20central)](https://central.sonatype.com/artifact/io.github.fiftieshousewife/java-conventions)
+[![maven central](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fio%2Fgithub%2Ffiftieshousewife%2Fjava-conventions%2Fmaven-metadata.xml&label=maven%20central)](https://central.sonatype.com/artifact/io.github.fiftieshousewife/java-conventions)
 [![runs on](https://img.shields.io/badge/runs%20on-Gradle%209.1%2B%2C%20JDK%2021%2B-blue)](#using-it)
 [![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![decisions](https://img.shields.io/badge/decisions-MADR-informational)](docs/decisions/README.md)
