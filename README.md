@@ -56,7 +56,7 @@ SpotBugs' (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have 
 | No unused private methods or fields, parameters of private methods, locals or values never read | PMD |
 | No package of more than 20 classes, in any source set (`underTest.maxClassesPerPackage`) | The plugin (`checkPackageSize`) |
 | No bug patterns or security bugs | SpotBugs with FindSecBugs |
-| No unsafe, deprecated, internal or non-portable JDK APIs, no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches` compiling a regular expression on every call | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
+| No unsafe, deprecated, internal or non-portable JDK APIs, no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches` compiling a regular expression on every call; a deliberate use is marked with an annotation named `SuppressForbidden`, from any package | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
 | Resources closed by try-with-resources, not by hand in `finally` | PMD |
 | Line coverage at least 80% (raise it with `underTest.minLineCoverage`); code with no tests fails too | JaCoCo |
 | Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions and returns; static fields, then instance fields, then constructors, then methods | Checkstyle |

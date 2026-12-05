@@ -601,6 +601,9 @@ forbiddenApis {
         "jdk-system-out",
         "jdk-reflection",
     )
+    // A deliberate use is marked with an annotation named SuppressForbidden, in any package: the repo's own, kept in
+    // its class files (retention CLASS or RUNTIME), or forbiddenapis' own.
+    suppressAnnotations = setOf("**.SuppressForbidden")
     ignoreFailures = false
 }
 

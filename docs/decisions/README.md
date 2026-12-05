@@ -62,3 +62,4 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0052](0052-javadoc-documents-a-declaration-and-a-param-tag-says-more-than-its-name.md) | Javadoc documents a declaration, and a @param tag says more than its parameter's name | Comments | accepted |
 | [0053](0053-a-javadoc-first-sentence-says-more-than-the-name-it-documents.md) | A Javadoc comment's first sentence says more than the name it documents | Comments | accepted |
 | [0054](0054-a-comment-says-more-than-the-code-it-is-about.md) | A // comment says more than the code it is about | Comments | accepted |
+| [0055](0055-a-deliberate-forbidden-api-use-is-marked-with-any-suppressforbidden-annotation.md) | A deliberate use of a forbidden API is marked with any annotation named SuppressForbidden | Bugs and APIs | accepted |

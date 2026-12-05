@@ -8,7 +8,10 @@ import org.junit.jupiter.api.function.Executable
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-/** The bundled signatures, such as jdk-unsafe's String.format without a Locale, in every source set. */
+/**
+ * The bundled signatures, such as jdk-unsafe's String.format without a Locale, in every source set; and a use marked
+ * deliberate.
+ */
 class ForbiddenApisEverywhereTest {
 
     private val format = """
@@ -41,5 +44,43 @@ class ForbiddenApisEverywhereTest {
                 Executable { assertThat(result.task(task)?.outcome).`as`(task).isEqualTo(TaskOutcome.FAILED) }
             },
         )
+    }
+
+    @Test
+    fun `a use marked with the repo's own SuppressForbidden annotation passes`(@TempDir dir: File) {
+        val result = SampleProject(dir)
+            .main(
+                "com/example/quality/SuppressForbidden.java",
+                """
+                package com.example.quality;
+
+                import java.lang.annotation.ElementType;
+                import java.lang.annotation.Retention;
+                import java.lang.annotation.RetentionPolicy;
+                import java.lang.annotation.Target;
+
+                @Retention(RetentionPolicy.CLASS)
+                @Target({ElementType.METHOD, ElementType.TYPE})
+                public @interface SuppressForbidden {
+                }
+                """,
+            )
+            .main(
+                "com/example/Formats.java",
+                """
+                package com.example;
+
+                import com.example.quality.SuppressForbidden;
+
+                public class Formats {
+                    @SuppressForbidden
+                    public String hex(final int c) {
+                        return String.format("%04x", c);
+                    }
+                }
+                """,
+            )
+            .build("forbiddenApisMain")
+        assertThat(result.task(":forbiddenApisMain")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
     }
 }
