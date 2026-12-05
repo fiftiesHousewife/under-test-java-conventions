@@ -16,7 +16,7 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0006](0006-copy-pasted-code-fails-from-50-tokens.md) | Copy-pasted code fails the build from 50 tokens | Duplication and structure | accepted |
 | [0007](0007-no-package-holds-more-than-20-classes.md) | No package holds more than 20 classes | Duplication and structure | accepted |
 | [0008](0008-no-bug-patterns-or-security-bugs.md) | No bug patterns or security bugs | Bugs and APIs | accepted |
-| [0009](0009-forbidden-apis.md) | No unsafe, deprecated, internal or non-portable JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |
+| [0009](0009-forbidden-apis.md) | No unsafe, deprecated, internal or non-portable JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | replaced by 0067 |
 | [0010](0010-line-coverage-at-least-80-percent.md) | Line coverage is at least 80%, and code with no tests fails | Coverage and evidence | accepted |
 | [0011](0011-style-basics.md) | Local variables final, braces always, no star imports | Style | accepted |
 | [0012](0012-for-each-loops-are-advice.md) | A for-each loop is advice, never failing the build | Style | replaced by 0048 |
@@ -74,3 +74,4 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0064](0064-a-complex-method-has-tests.md) | A complex method has tests: no method leaves more than two of its paths untested | Coverage and evidence | accepted |
 | [0065](0065-public-code-only-its-own-package-uses-is-advice.md) | Public code only its own package uses is advice: it could be package-private | Duplication and structure | accepted |
 | [0066](0066-the-plugin-checks-its-own-java-with-its-last-release.md) | The plugin checks its own Java with its last release | Build | accepted |
+| [0067](0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md) | No unsafe, deprecated or internal JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |

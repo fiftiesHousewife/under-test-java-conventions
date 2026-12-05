@@ -673,7 +673,6 @@ forbiddenApis {
         "jdk-unsafe",
         "jdk-deprecated",
         "jdk-internal",
-        "jdk-non-portable",
         "jdk-system-out",
         "jdk-reflection",
     )

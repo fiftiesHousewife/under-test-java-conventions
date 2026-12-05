@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by 0067
 decision-makers: Maintainers
 group: Bugs and APIs
 ---

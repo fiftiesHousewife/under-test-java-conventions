@@ -90,4 +90,29 @@ class ForbiddenApisEverywhereTest {
             .buildAndFail("forbiddenApisMain", "--configuration-cache")
         assertThat(result.output).contains("java.lang.String#format(java.lang.String,java.lang.Object[])")
     }
+
+    @Test
+    fun `the JDK's exported HTTP server is allowed, and its internal classes are not`(@TempDir dir: File) {
+        val result = SampleProject(dir).main(
+            "com/example/Serve.java",
+            """
+            package com.example;
+
+            import com.sun.net.httpserver.HttpServer;
+            import java.io.IOException;
+            import java.net.InetSocketAddress;
+
+            public class Serve {
+                public HttpServer start() throws IOException {
+                    return HttpServer.create(new InetSocketAddress(0), 0);
+                }
+
+                public sun.misc.Unsafe unsafe() {
+                    return null;
+                }
+            }
+            """,
+        ).buildAndFail("forbiddenApisMain")
+        assertThat(result.output).contains("sun.misc.Unsafe").doesNotContain("com.sun.net.httpserver")
+    }
 }
