@@ -11,9 +11,9 @@ Part of under-test.
 **One set of code-quality standards for Java, as one Gradle plugin: each repo applies a pinned version instead of
 keeping its own copy of the rules.**
 
-It applies Checkstyle, PMD and its copy-paste detector, SpotBugs with FindSecBugs, forbidden APIs and a coverage
-floor, with the rule files and tool versions inside the plugin. Why each standard is what it is:
-[docs/decisions](docs/decisions/README.md).
+It applies Checkstyle, PMD and its copy-paste detector, SpotBugs with FindSecBugs, Error Prone with NullAway,
+forbidden APIs and a coverage floor, with the rule files and tool versions inside the plugin. Why each standard is
+what it is: [docs/decisions](docs/decisions/README.md).
 
 ## Using it
 
@@ -56,6 +56,7 @@ SpotBugs' (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have 
 | No unused private methods or fields, parameters of private methods, locals or values never read | PMD |
 | No package of more than 20 classes, in any source set (`underTest.maxClassesPerPackage`) | The plugin (`checkPackageSize`) |
 | No bug patterns or security bugs | SpotBugs with FindSecBugs |
+| Bug patterns found as the code compiles: a return value that must be used, a `Future` dropped, an enum switch missing a case, `printStackTrace()` in a catch, an identity-only `toString()`; null dereferences in code marked `@NullMarked` | Error Prone, NullAway |
 | No unsafe, deprecated or internal JDK APIs (the JDK's exported APIs outside Java SE, such as its HTTP server, are allowed), no `System.out`, no reflection tricks, no `java.util.logging`; time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches` compiling a regular expression on every call; a deliberate use is marked with an annotation named `SuppressForbidden`, from any package | forbidden APIs (deprecated and internal APIs are refused by the compiler first) |
 | Resources closed by try-with-resources, not by hand in `finally` | PMD |
 | Errors handled with their cause kept: no rethrow dropping the caught exception, no raw `RuntimeException`, no pointless rethrow, no `equals(null)`, `@Override` where a method overrides | PMD |

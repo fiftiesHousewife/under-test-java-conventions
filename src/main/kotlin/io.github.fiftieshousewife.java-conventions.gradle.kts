@@ -146,6 +146,49 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-options", "-Werror", "-parameters"))
 }
 
+// Error Prone in javac: its error-level checks, a chosen few of its warnings as errors, and NullAway in code marked
+// @NullMarked (JSpecify's annotations are on the compile class path). Its other warnings are off: the build makes every
+// warning an error, and many are matters of style. javac runs in its own JVM, which Error Prone needs to reach inside.
+val errorProne = configurations.create("errorprone") {
+    isCanBeConsumed = false
+}
+dependencies {
+    "errorprone"("com.google.errorprone:error_prone_core:${version("errorprone")}")
+    "errorprone"("com.uber.nullaway:nullaway:${version("nullaway")}")
+}
+// Each source set compiles against JSpecify's annotations, and the Checker Framework's: many libraries carry the latter
+// without depending on them, and Error Prone reads a library's annotations, so javac would warn of the missing types.
+// The Checker Framework's 3.x line, which code compiled for Java 8 can use.
+extensions.getByType<SourceSetContainer>().configureEach {
+    dependencies.add(compileOnlyConfigurationName, "org.jspecify:jspecify:${version("jspecify")}")
+    dependencies.add(compileOnlyConfigurationName, "org.checkerframework:checker-qual:${version("checker-qual")}")
+}
+val javacInternals = listOf("api", "file", "main", "model", "parser", "processing", "tree", "util").map {
+    "--add-exports=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED"
+} + listOf("code", "comp").map { "--add-opens=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED" }
+val errorProneChecks = listOf(
+    "-XepDisableAllWarnings",
+    "-Xep:FutureReturnValueIgnored:ERROR", "-Xep:MissingCasesInEnumSwitch:ERROR",
+    "-Xep:CatchAndPrintStackTrace:ERROR", "-Xep:ObjectToString:ERROR",
+    "-Xep:NullAway:ERROR", "-XepOpt:NullAway:OnlyNullMarked=true", "-XepOpt:NullAway:JSpecifyMode=true",
+)
+afterEvaluate {
+    if (underTest.codeStyle.get() != CodeStyleSource.NONE) {
+        val excluded = "-XepExcludedPaths:" + SourcePatterns.forErrorProne(underTest.codeStyleExcludes.get())
+        tasks.withType<JavaCompile>().configureEach {
+            options.annotationProcessorPath = (options.annotationProcessorPath ?: files()) + errorProne
+            options.isFork = true
+            options.forkOptions.jvmArgs = options.forkOptions.jvmArgs.orEmpty() + javacInternals
+            options.compilerArgs.addAll(
+                listOf(
+                    "-XDcompilePolicy=simple", "--should-stop=ifError=FLOW",
+                    "-Xplugin:ErrorProne " + (errorProneChecks + excluded).joinToString(" "),
+                ),
+            )
+        }
+    }
+}
+
 tasks.withType<AbstractArchiveTask>().configureEach {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
@@ -618,8 +661,8 @@ val packagePrivacyAdvice = tasks.register("packagePrivacyAdvice") {
         report.get().asFile.apply { parentFile.mkdirs() }.writeText(lines.joinToString("\n", postfix = "\n"))
         if (lines.isNotEmpty()) {
             val path = report.get().asFile.relativeTo(root).invariantSeparatorsPath
-            val things = if (lines.size == 1) "1 public class or member is" else "${lines.size} are"
-            logger.warn("Advice: $things used only in its own package, so could be package-private; see $path")
+            val things = if (lines.size == 1) "1 public class or member is" else "${lines.size} public ones are"
+            logger.warn("Advice: $things used only in their own package, so could be package-private; see $path")
         }
     }
 }

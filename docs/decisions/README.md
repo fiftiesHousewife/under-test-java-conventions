@@ -77,3 +77,5 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0067](0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md) | No unsafe, deprecated or internal JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |
 | [0068](0068-an-error-is-handled-with-its-cause-kept.md) | An error is handled with its cause kept, and catching everything is advice | Bugs and APIs | accepted |
 | [0069](0069-a-test-runs-and-checks-something.md) | A test runs, and checks something | Tests | accepted |
+| [0070](0070-error-prone-checks-the-code-as-it-compiles.md) | Error Prone checks the code as it compiles | Bugs and APIs | accepted |
+| [0071](0071-nullaway-checks-code-marked-nullmarked.md) | NullAway checks code marked @NullMarked | Bugs and APIs | accepted |

@@ -69,13 +69,19 @@ object RuleRequestBreaches {
             package com.example;
 
             public class Caught {
+                private final Caught fallback = this;
+
                 public int parse(final String text) {
                     try {
                         return Integer.parseInt(text);
                     } catch (final NumberFormatException e) {
-                        e.getClass();
+                        fallback.getText();
                     }
                     return 0;
+                }
+
+                public String getText() {
+                    return "0";
                 }
 
                 public int parseOrZero(final String text) {

@@ -79,7 +79,7 @@ val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val toolVersions = listOf(
     "java", "junit", "assertj", "lombok", "slf4j", "log4j", "jacoco", "checkstyle", "pmd", "spotbugs", "findsecbugs",
     "pitest", "pitest-junit5", "min-line-coverage", "cpd-minimum-tokens", "cpd-advice-minimum-tokens",
-    "max-classes-per-package", "max-untested-paths",
+    "max-classes-per-package", "max-untested-paths", "errorprone", "nullaway", "jspecify", "checker-qual",
 )
 val generatedResources = layout.buildDirectory.dir("generated/versions")
 val writeVersions = tasks.register<WriteProperties>("writeVersions") {

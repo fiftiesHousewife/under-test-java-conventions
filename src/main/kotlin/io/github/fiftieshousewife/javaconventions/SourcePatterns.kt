@@ -28,6 +28,13 @@ object SourcePatterns {
         }
     }
 
+    /**
+     * The patterns as one regular expression on a file's full path, as Error Prone's `-XepExcludedPaths` takes, with
+     * the sources annotation processors generate.
+     */
+    fun forErrorProne(patterns: Collection<String>): String =
+        (patterns.map { "(?:.*/)?${regex(it).pattern}" } + ".*/build/generated/.*").joinToString("|")
+
     private fun regex(pattern: String): Regex {
         val names = (if (pattern.endsWith("/")) "$pattern**" else pattern).trimStart('/').split('/')
         return Regex(
