@@ -84,7 +84,7 @@ Mockito on its class path starts with Mockito's agent, which JDK 21 and later wa
 |---|---|---|
 | `underTest.codeStyle` | `TOOLKIT` | `ORGANISATION` uses the organisation's rule files below; `NONE` switches the code-quality checks off, for an organisation whose own plugin does them |
 | `underTest.checkstyleConfig`, `underTest.pmdRuleset`, `underTest.forbiddenApiSignatures` | none | The organisation's files, with `ORGANISATION` |
-| `underTest.codeStyleExcludes` | none | Paths the code-quality checks leave out, as Ant-style patterns from the source folder (`**/legacy/**`, `**/*WeakTest.java`): code kept below the standards on purpose. A Gradle property separates them with commas |
+| `underTest.codeStyleExcludes` | none | Paths the code-quality checks leave out, as Ant-style patterns from the source folder (`**/legacy/**`, `**/*WeakTest.java`): code kept below the standards on purpose. It is how a file is left out of `checkPackageCycles`, which has no exclusion of its own. A Gradle property separates them with commas |
 | `underTest.adviceExcludes` | none | Paths the advice (`pmdAdvice`, `cpdAdvice`, `testOnlyCodeAdvice`) leaves out, on top of `codeStyleExcludes`, the same patterns: code the advice would be wrong for, such as code where a stream isn't safe. The failing checks still see it |
 | `underTest.spotbugsExcludeFilter` | none | A SpotBugs filter file of findings to leave out, kept in the repo |
 | `underTest.cpdMinimumTokens` | `50` | The fewest copied tokens that fail the copy-paste check |
