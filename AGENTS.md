@@ -19,6 +19,7 @@ Cite nothing outside this repo: a record, a comment or the README stands on what
 | `docs/decisions/` | This repo's decision records: why each rule, limit and tool is what it is |
 | `docs/releases/` | Each release's notes, `<version>.md`, which the release workflow puts on its GitHub release |
 | `.github/skills/` | Skills for working here, such as writing a decision record (linked into `.claude/skills/` for Claude Code) |
+| `apm.yml` | Skills installed by APM for maintaining this repo: grilling, and grill-with-docs with domain-modeling, which grill a plan and record what it settles. Each decision goes in `docs/decisions/`, in the form of [the template](docs/decisions/template.md) and [the skill](.github/skills/write-a-decision-record/SKILL.md) (not domain-modeling's `docs/adr/`), and each term in `GLOSSARY.md`. The maintainer runs `apm install`, as it fetches from GitHub |
 
 ## Rules for a change
 * A rule, a limit or a tool changes only by a decision record in [docs/decisions](docs/decisions/README.md)

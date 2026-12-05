@@ -3,3 +3,8 @@ build/
 .idea/
 *.iml
 .kotlin/
+# APM: installed skills are rebuilt from apm.lock.yaml.
+apm_modules/
+.claude/skills/grilling/
+.claude/skills/grill-with-docs/
+.claude/skills/domain-modeling/

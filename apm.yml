@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://microsoft.github.io/apm/specs/schemas/manifest-v0.1.schema.json
+# Skills for maintaining this repo, from APM (Agent Package Manager). `apm install` here installs them, pinned to a
+# tag, with apm.lock.yaml recording exact versions; a repo applying the plugin never gets them. This repo's own skills
+# are in .github/skills/.
+name: java-conventions
+version: 0.1.0
+targets: [claude, copilot]
+devDependencies:
+  apm:
+    # Interview a person about a decision, one round of questions at a time (Matt Pocock, MIT licence).
+    - mattpocock/skills/skills/productivity/grilling#v1.3.2
+    # Grill a plan and write its decision records and glossary as it goes: calls grilling and domain-modeling.
+    - mattpocock/skills/skills/engineering/grill-with-docs#v1.3.2
+    - mattpocock/skills/skills/engineering/domain-modeling#v1.3.2
