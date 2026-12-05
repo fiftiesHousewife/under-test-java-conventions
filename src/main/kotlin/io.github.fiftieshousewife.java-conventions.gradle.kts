@@ -28,6 +28,7 @@ import io.github.fiftieshousewife.javaconventions.TestSummaryTask
 import io.github.fiftieshousewife.javaconventions.UnderTestExtension
 import java.io.OutputStream
 import java.util.Properties
+import java.util.jar.JarFile
 
 plugins {
     java
@@ -220,16 +221,21 @@ afterEvaluate {
 }
 
 // Mockito's inline mock maker needs its agent. JDK 21 and later warn when a library attaches an agent to a running JVM,
-// and a later JDK will refuse, so a test JVM with Mockito on its class path starts with Mockito's agent instead. Class
-// sharing is off with it: with an agent on the class path the JVM shares only its own classes, and says so every run.
-// With underTest.mockitoAgent = false, Mockito attaches its agent itself, for code testing how that behaves.
+// and a later JDK will refuse, so a test JVM on JDK 21 or later with Mockito on its class path starts with Mockito's
+// agent instead, when that Mockito's jar is one (Premain-Class in its manifest: Mockito 5 and later). On an older JDK,
+// or with an older Mockito, Mockito attaches its agent itself, as it always has. Class sharing is off with the agent:
+// with an agent on the class path the JVM shares only its own classes, and says so every run. With
+// underTest.mockitoAgent = false, Mockito attaches its agent itself, for code testing how that behaves.
 tasks.withType<Test>().configureEach {
     val startAgent = underTest.mockitoAgent
     doFirst {
         val test = this as Test
         val agent = test.classpath.firstOrNull { it.name.startsWith("mockito-core-") && it.extension == "jar" }
-        if (startAgent.get() && agent != null) {
-            test.jvmArgs("-javaagent:${agent.absolutePath}", "-Xshare:off")
+        val warnsOfAttaching = test.javaLauncher.get().metadata.languageVersion.asInt() >= 21
+        val isAnAgent = agent != null &&
+            JarFile(agent).use { it.manifest?.mainAttributes?.getValue("Premain-Class") != null }
+        if (startAgent.get() && warnsOfAttaching && isAnAgent) {
+            test.jvmArgs("-javaagent:${agent!!.absolutePath}", "-Xshare:off")
         }
     }
 }

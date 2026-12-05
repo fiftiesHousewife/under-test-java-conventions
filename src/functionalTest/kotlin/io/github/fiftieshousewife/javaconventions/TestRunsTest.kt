@@ -138,6 +138,15 @@ class TestRunsTest {
         .test("com/example/AgentTest.java", agentTest)
 
     @Test
+    fun `a test JVM with a Mockito whose jar is no agent starts without it, and runs`(@TempDir dir: File) {
+        val result = CleanSample.into(SampleProject(dir))
+            .buildScript("dependencies { testImplementation(\"org.mockito:mockito-core:4.11.0\") }")
+            .test("com/example/AgentTest.java", agentTest)
+            .buildAndFail("test")
+        assertThat(result.output).contains("1 of 2 tests failed.")
+    }
+
+    @Test
     fun `a test JVM with Mockito on its class path starts with Mockito's agent`(@TempDir dir: File) {
         val result = withMockito(dir).build("test")
         assertThat(result.output).contains("All 2 tests passed.")

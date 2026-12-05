@@ -75,8 +75,9 @@ Tests end in one line: "All 7 tests passed.", or "3 of 7 tests failed. Report: b
 which fails the build and names the report by a path from the project's folder. In a quiet build (`--quiet`), as a
 recording uses, nothing shows a person's home folder; at Gradle's usual level, Gradle's own warning still names the
 report by its full path. Integration tests, such as those starting containers, go in their own suite, `src/integrationTest`,
-with the unit tests' libraries; `check` runs them, and in CI one that didn't run fails the build. A test JVM with
-Mockito on its class path starts with Mockito's agent, which JDK 21 and later warn about attaching at run time.
+with the unit tests' libraries; `check` runs them, and in CI one that didn't run fails the build. A test JVM on
+JDK 21 or later with Mockito 5 or later on its class path starts with Mockito's agent, which those JDKs warn about
+attaching at run time; with an older JDK or Mockito, Mockito attaches it itself.
 
 ## Settings an organisation can change
 

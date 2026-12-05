@@ -41,7 +41,7 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0031](0031-a-method-overriding-another-takes-the-parameters-its-supertype-fixed.md) | A method overriding another takes the parameters its supertype fixed | Size and simplicity | accepted |
 | [0032](0032-a-test-run-ends-in-one-line-naming-its-report-by-a-path-from-the-project.md) | A test run ends in one line, naming its report by a path from the project | Build | accepted |
 | [0033](0033-integration-tests-are-their-own-suite-run-by-check-and-in-ci-none-may-skip.md) | Integration tests are their own suite, run by check, and in CI none may skip | Coverage and evidence | accepted |
-| [0034](0034-a-test-jvm-with-mockito-starts-with-mockitos-agent.md) | A test JVM with Mockito starts with Mockito's agent | Build | accepted |
+| [0034](0034-a-test-jvm-with-mockito-starts-with-mockitos-agent.md) | A test JVM with Mockito starts with Mockito's agent | Build | replaced by 0062 |
 | [0035](0035-a-repo-can-list-each-tests-result-in-a-quiet-build.md) | A repo can list each test's result in a quiet build | Settings | accepted |
 | [0036](0036-code-testing-how-mockito-attaches-itself-can-leave-out-mockitos-agent.md) | Code testing how Mockito attaches itself can leave out Mockito's agent | Settings | accepted |
 | [0037](0037-a-fully-qualified-name-is-written-only-where-two-types-share-a-simple-name.md) | A fully qualified name is written only where two types share a simple name | Style | accepted |
@@ -69,3 +69,4 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0059](0059-a-version-tag-releases-the-plugin-to-maven-central-with-that-versions-release-notes.md) | A version tag releases the plugin to Maven Central, with that version's release notes | Build | accepted |
 | [0060](0060-detekt-checks-this-repos-own-kotlin-and-nothing-of-it-reaches-a-repo-applying-the-plugin.md) | detekt checks this repo's own Kotlin, and nothing of it reaches a repo applying the plugin | Build | accepted |
 | [0061](0061-check-works-with-gradles-configuration-cache.md) | check works with Gradle's configuration cache | Build | accepted |
+| [0062](0062-a-test-jvm-on-jdk-21-or-later-starts-with-mockitos-agent-when-its-mockito-has-one.md) | A test JVM on JDK 21 or later starts with Mockito's agent, when its Mockito has one | Build | accepted |
