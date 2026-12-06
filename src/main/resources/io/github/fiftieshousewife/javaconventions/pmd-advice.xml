@@ -38,7 +38,8 @@
           class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
         <description>
             String.split compiles its argument as a regular expression on every call, unless it is one plain
-            character (or one escaped). A constant Pattern compiles it once.
+            character (or one escaped): a literal, a constant, or File.pathSeparator or File.separator. A constant
+            Pattern compiles it once.
         </description>
         <priority>3</priority>
         <properties>
@@ -47,6 +48,12 @@
 //MethodCall[@MethodName = 'split'][*[1][pmd-java:typeIs('java.lang.String')]]
   [not(ArgumentList/*[1][self::StringLiteral]
        [matches(@ConstValue, '^[^.$|()\[{^?*+\\]$') or matches(@ConstValue, '^\\[^0-9A-Za-z]$')])]
+  [not(ArgumentList/*[1][self::VariableAccess][@Name = ancestor::ClassBody[1]/FieldDeclaration
+       [pmd-java:modifiers() = 'static'][pmd-java:modifiers() = 'final']/VariableDeclarator
+       [StringLiteral[matches(@ConstValue, '^[^.$|()\[{^?*+\\]$') or matches(@ConstValue, '^\\[^0-9A-Za-z]$')]]
+       /VariableId/@Name])]
+  [not(ArgumentList/*[1][self::FieldAccess][@Name = ('pathSeparator', 'separator')]
+       [*[1][pmd-java:typeIs('java.io.File')]])]
                 ]]></value>
             </property>
         </properties>

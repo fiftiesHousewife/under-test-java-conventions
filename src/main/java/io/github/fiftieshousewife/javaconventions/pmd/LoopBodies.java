@@ -15,6 +15,7 @@ import net.sourceforge.pmd.lang.java.ast.ASTExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTExpressionStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTForeachStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTLambdaExpression;
+import net.sourceforge.pmd.lang.java.ast.ASTLoopStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTMethodCall;
 import net.sourceforge.pmd.lang.java.ast.ASTReturnStatement;
 import net.sourceforge.pmd.lang.java.ast.ASTStatement;
@@ -34,6 +35,7 @@ import net.sourceforge.pmd.lang.java.types.TypeTestUtil;
 final class LoopBodies {
 
     private static final Set<String> ADDING = Set.of("add", "addAll", "put", "putAll", "offer", "push");
+    private static final int MOST_STATEMENTS = 2;
 
     private LoopBodies() {
     }
@@ -47,11 +49,22 @@ final class LoopBodies {
         }
         final List<JavaNode> body = nodesOf(statement);
         return exitsEarly(body) || keepsARunningValue(loop, body) || throwsChecked(body)
-            || buildsOrFills(statement, body);
+            || readsBetterAsALoop(statement, body);
     }
 
-    private static boolean buildsOrFills(final ASTStatement statement, final List<JavaNode> body) {
-        return buildsOneString(statement) || addsToSeveral(body);
+    // A loop that builds one string, fills several collections, holds another loop or does more than two things
+    // reads no more plainly as a stream.
+    private static boolean readsBetterAsALoop(final ASTStatement statement, final List<JavaNode> body) {
+        return buildsOneString(statement) || addsToSeveral(body) || nestsALoop(body) || isLong(statement);
+    }
+
+    private static boolean nestsALoop(final List<JavaNode> body) {
+        return body.stream().skip(1).anyMatch(ASTLoopStatement.class::isInstance);
+    }
+
+    private static boolean isLong(final ASTStatement statement) {
+        return statement instanceof final ASTBlock block
+            && block.children(ASTStatement.class).count() > MOST_STATEMENTS;
     }
 
     private static List<JavaNode> nodesOf(final JavaNode root) {

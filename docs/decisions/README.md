@@ -55,8 +55,8 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0045](0045-an-array-is-not-a-parameter-object.md) | An array read only by constant indexes is not a parameter object | Size and simplicity | accepted |
 | [0046](0046-static-fields-then-instance-fields-then-constructors-then-methods.md) | Static fields come first, then instance fields, then constructors, then methods | Style | accepted |
 | [0047](0047-javadoc-documents-a-declaration-and-names-each-of-its-parameters.md) | Javadoc documents a declaration, and names each of its method's parameters | Comments | replaced by 0052 |
-| [0048](0048-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop.md) | A for-each loop is advice, never failing the build, unless it is clearer as a loop | Style | accepted |
-| [0049](0049-a-lookup-repeated-in-a-method-is-advice.md) | The same lookup repeated in a method is advice | Duplication and structure | accepted |
+| [0048](0048-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop.md) | A for-each loop is advice, never failing the build, unless it is clearer as a loop | Style | replaced by 0075 |
+| [0049](0049-a-lookup-repeated-in-a-method-is-advice.md) | The same lookup repeated in a method is advice | Duplication and structure | replaced by 0076 |
 | [0050](0050-code-only-tests-use-is-advice.md) | Main code only tests call is advice | Tests | accepted |
 | [0051](0051-a-repo-can-leave-paths-out-of-the-advice.md) | A repo can leave paths out of the advice | Settings | accepted |
 | [0052](0052-javadoc-documents-a-declaration-and-a-param-tag-says-more-than-its-name.md) | Javadoc documents a declaration, and a @param tag says more than its parameter's name | Comments | accepted |
@@ -82,3 +82,5 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0072](0072-the-readme-is-the-front-door-with-the-detail-in-guides.md) | The README is the front door, in a set order, with the detail in guides | Build | accepted |
 | [0073](0073-skills-for-maintaining-this-repo-come-from-apm-pinned-to-a-release.md) | Skills for maintaining this repo come from APM, pinned to a release, and record decisions in this repo's form | Build | accepted |
 | [0074](0074-a-test-runs-and-checks-something-and-a-lincheck-test-may-be-public.md) | A test runs and checks something, and a Lincheck test may be public | Tests | accepted |
+| [0075](0075-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop-nested-or-long.md) | A for-each loop is advice, never failing the build, unless it is clearer as a loop, including a nested or long one | Style | accepted |
+| [0076](0076-the-same-lookup-repeated-in-a-method-with-nothing-changed-between-is-advice.md) | The same lookup repeated in a method, with nothing changed between, is advice | Duplication and structure | accepted |

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by 0076
 decision-makers: Maintainers
 group: Duplication and structure
 ---

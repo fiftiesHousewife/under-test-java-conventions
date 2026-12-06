@@ -153,7 +153,22 @@ class AdviceRulesTest {
                 for (final String name : names) { // advised
                     int length = 0;
                     length = name.length();
+                }
+            }
+
+            public void doesThreeThings(final List<String> names) {
+                for (final String name : names) {
+                    final int length = name.length();
+                    seen += length;
                     System.identityHashCode(length);
+                }
+            }
+
+            public void pairs(final List<String> names, final List<String> others) {
+                for (final String name : names) {
+                    for (final String other : others) { // advised
+                        System.identityHashCode(name + other);
+                    }
                 }
             }
 
@@ -183,5 +198,56 @@ class AdviceRulesTest {
         val advised = moreLoops.trimIndent().lines().withIndex()
             .filter { (_, line) -> line.endsWith("// advised") }.map { (index, _) -> index + 1 }
         assertThat(PmdRuns.advice("PreferStreamsToForEachLoops", moreLoops)).isEqualTo(advised)
+    }
+
+    private val splits = """
+        package com.example;
+
+        import java.io.File;
+        import java.util.regex.Pattern;
+
+        public class Splits {
+            private static final String COMMA = ",";
+
+            public void all(final String text) {
+                text.split(",");
+                text.split(COMMA);
+                text.split(File.pathSeparator);
+                text.split(File.separator);
+                text.split("\\.");
+                text.split("\\s+"); // advised
+                text.split(Pattern.quote(COMMA)); // advised
+            }
+        }
+    """
+
+    @Test
+    fun `a split by a regular expression is advised, and not one by a plain character, constant or File's`() {
+        val advised = splits.trimIndent().lines().withIndex()
+            .filter { (_, line) -> line.endsWith("// advised") }.map { (index, _) -> index + 1 }
+        assertThat(PmdRuns.advice("SplitCompilesARegularExpression", splits)).isEqualTo(advised)
+    }
+
+    private val lookupsAroundAChange = """
+        package com.example;
+
+        import java.nio.file.Files;
+        import java.nio.file.Path;
+
+        public class Lookups {
+            public long sizes(final Path folder, final Runnable change) throws java.io.IOException {
+                final long before = Files.size(folder.resolve("a"));
+                change.run();
+                final long after = Files.size(folder.resolve("a"));
+                final Path b = folder.resolve("b");
+                final Path again = folder.resolve("b");
+                return before + after + b.hashCode() + again.hashCode();
+            }
+        }
+    """
+
+    @Test
+    fun `a lookup repeated after a statement that may change what it finds is not advised`() {
+        assertThat(PmdRuns.advice("RepeatedLookup", lookupsAroundAChange)).containsExactly(12)
     }
 }

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by 0075
 decision-makers: Maintainers
 group: Style
 ---
