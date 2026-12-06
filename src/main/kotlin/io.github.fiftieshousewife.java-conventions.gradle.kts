@@ -169,7 +169,7 @@ val javacInternals = listOf("api", "file", "main", "model", "parser", "processin
 val errorProneChecks = listOf(
     "-XepDisableAllWarnings",
     "-Xep:FutureReturnValueIgnored:ERROR", "-Xep:MissingCasesInEnumSwitch:ERROR",
-    "-Xep:CatchAndPrintStackTrace:ERROR", "-Xep:ObjectToString:ERROR",
+    "-Xep:CatchAndPrintStackTrace:ERROR", "-Xep:ObjectToString:ERROR", "-Xep:StatementSwitchToExpressionSwitch:ERROR",
     "-Xep:NullAway:ERROR", "-XepOpt:NullAway:OnlyNullMarked=true", "-XepOpt:NullAway:JSpecifyMode=true",
 )
 afterEvaluate {

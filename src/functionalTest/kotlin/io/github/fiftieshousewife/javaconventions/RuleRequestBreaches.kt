@@ -102,6 +102,22 @@ object RuleRequestBreaches {
                 }
             }
         """,
+        "com/example/Outcomes.java" to """
+            package com.example;
+
+            import java.util.ArrayList;
+            import java.util.HashMap;
+            import java.util.List;
+            import java.util.Map;
+
+            public class Outcomes {
+                private final Map<String, List<String>> lines = new HashMap<>();
+
+                public void record(final String change, final String outcome) {
+                    lines.computeIfAbsent(change, key -> new ArrayList<>()).add(outcome);
+                }
+            }
+        """,
         "com/example/Ordered.java" to """
             package com.example;
 
@@ -137,6 +153,6 @@ object RuleRequestBreaches {
         "FullyQualifiedNameWhereAnImportBelongs", "UnnecessaryFullyQualifiedName", "UnusedPrivateField",
         "UnusedLocalVariable", "UnusedAssignment", "UnusedFormalParameter", "UnusedPrivateMethod",
         "UseTryWithResources", "GetterCallDoesNothing", "[EmptyCatchBlock]", "ArrayAsParameterObject",
-        "[DeclarationOrder]", "[JavadocMethod]", "[InvalidJavadocPosition]",
+        "[DeclarationOrder]", "[JavadocMethod]", "[InvalidJavadocPosition]", "UnusedLambdaParameter",
     )
 }

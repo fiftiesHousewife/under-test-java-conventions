@@ -45,6 +45,17 @@ class ErrorProneTest {
             public int length(final @Nullable String text) {
                 return text.length() + last;
             }
+
+            public String named(final Colour colour) {
+                switch (colour) {
+                    case RED:
+                        return "red";
+                    case GREEN:
+                        return "green";
+                    default:
+                        return "blue";
+                }
+            }
         }
     """
 
@@ -63,7 +74,10 @@ class ErrorProneTest {
     fun `each check reports the breach made for it`(@TempDir dir: File) {
         val output = SampleProject(dir).main("com/example/Breaches.java", breaches).buildAndFail("compileJava").output
         assertAll(
-            listOf("[ReturnValueIgnored]", "[MissingCasesInEnumSwitch]", "[CatchAndPrintStackTrace]", "[NullAway]")
+            listOf(
+                "[ReturnValueIgnored]", "[MissingCasesInEnumSwitch]", "[CatchAndPrintStackTrace]", "[NullAway]",
+                "[StatementSwitchToExpressionSwitch]",
+            )
                 .map { check -> Executable { assertThat(output).contains(check) } },
         )
     }

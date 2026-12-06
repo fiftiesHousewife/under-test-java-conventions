@@ -77,10 +77,12 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0067](0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md) | No unsafe, deprecated or internal JDK APIs, no System.out, and time from an injected Clock | Bugs and APIs | accepted |
 | [0068](0068-an-error-is-handled-with-its-cause-kept.md) | An error is handled with its cause kept, and catching everything is advice | Bugs and APIs | accepted |
 | [0069](0069-a-test-runs-and-checks-something.md) | A test runs, and checks something | Tests | replaced by 0074 |
-| [0070](0070-error-prone-checks-the-code-as-it-compiles.md) | Error Prone checks the code as it compiles | Bugs and APIs | accepted |
+| [0070](0070-error-prone-checks-the-code-as-it-compiles.md) | Error Prone checks the code as it compiles | Bugs and APIs | replaced by 0078 |
 | [0071](0071-nullaway-checks-code-marked-nullmarked.md) | NullAway checks code marked @NullMarked | Bugs and APIs | accepted |
 | [0072](0072-the-readme-is-the-front-door-with-the-detail-in-guides.md) | The README is the front door, in a set order, with the detail in guides | Build | accepted |
 | [0073](0073-skills-for-maintaining-this-repo-come-from-apm-pinned-to-a-release.md) | Skills for maintaining this repo come from APM, pinned to a release, and record decisions in this repo's form | Build | accepted |
 | [0074](0074-a-test-runs-and-checks-something-and-a-lincheck-test-may-be-public.md) | A test runs and checks something, and a Lincheck test may be public | Tests | accepted |
 | [0075](0075-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop-nested-or-long.md) | A for-each loop is advice, never failing the build, unless it is clearer as a loop, including a nested or long one | Style | accepted |
 | [0076](0076-the-same-lookup-repeated-in-a-method-with-nothing-changed-between-is-advice.md) | The same lookup repeated in a method, with nothing changed between, is advice | Duplication and structure | accepted |
+| [0077](0077-a-lambda-parameter-never-used-says-so-in-its-name.md) | A lambda parameter never used says so in its name | Duplication and structure | accepted |
+| [0078](0078-error-prone-checks-the-code-as-it-compiles-and-a-switch-that-can-be-an-arrow-switch-is-one.md) | Error Prone checks the code as it compiles, and a switch that can be an arrow switch is one | Bugs and APIs | accepted |

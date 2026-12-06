@@ -19,6 +19,16 @@
     <rule ref="category/java/bestpractices.xml/UnusedFormalParameter"/>
     <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
     <rule ref="category/java/bestpractices.xml/UnusedAssignment"/>
+    <rule name="UnusedLambdaParameter"
+          language="java"
+          message="Lambda parameter {0} is never used: name it _ (Java 22 and later), or ignored"
+          class="io.github.fiftieshousewife.javaconventions.pmd.UnusedLambdaParameterRule">
+        <description>
+            A lambda parameter the lambda never uses. The functional interface fixes it, so it can't be removed: named
+            _ (Java 22 and later), or a name starting ignored or unused, it says it is unused.
+        </description>
+        <priority>3</priority>
+    </rule>
 
     <!-- What try-with-resources closes, it closes; a finally block closing it by hand can forget one. -->
     <rule ref="category/java/bestpractices.xml/UseTryWithResources"/>

@@ -26,7 +26,7 @@ without failing the build. How to mark a deliberate exception: [moving to the pl
 | Standard | Checked by | Why |
 |---|---|---|
 | An error keeps its cause: no rethrow dropping the caught exception, no raw `RuntimeException`, no pointless rethrow; `@Override` where a method overrides | PMD | [0068](../decisions/0068-an-error-is-handled-with-its-cause-kept.md) |
-| Bug patterns as the code compiles: a return value that must be used, a `Future` dropped, an enum switch missing a case, `printStackTrace()` in a catch, an identity-only `toString()`, `equals(null)` | Error Prone | [0070](../decisions/0070-error-prone-checks-the-code-as-it-compiles.md) |
+| Bug patterns as the code compiles: a return value that must be used, a `Future` dropped, an enum switch missing a case, `printStackTrace()` in a catch, an identity-only `toString()`, `equals(null)`; a switch that can be an arrow switch is one | Error Prone | [0078](../decisions/0078-error-prone-checks-the-code-as-it-compiles-and-a-switch-that-can-be-an-arrow-switch-is-one.md) |
 | No null dereference in code marked `@NullMarked` | NullAway | [0071](../decisions/0071-nullaway-checks-code-marked-nullmarked.md) |
 | No bug patterns or security bugs in the compiled classes | SpotBugs with FindSecBugs | [0008](../decisions/0008-no-bug-patterns-or-security-bugs.md) |
 | No unsafe, deprecated or internal JDK APIs (exported ones outside Java SE, such as the JDK's HTTP server, are allowed), no `System.out`, no reflection tricks, no `java.util.logging`, time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches`, which compile a regular expression on every call | forbidden APIs | [0067](../decisions/0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md), [0039](../decisions/0039-a-regular-expression-is-compiled-once-as-a-constant-pattern.md), [0055](../decisions/0055-a-deliberate-forbidden-api-use-is-marked-with-any-suppressforbidden-annotation.md) |
@@ -45,7 +45,7 @@ without failing the build. How to mark a deliberate exception: [moving to the pl
 |---|---|---|
 | No copy of 50 tokens or more, within a project or between a build's projects | PMD's copy-paste detector | [0006](../decisions/0006-copy-pasted-code-fails-from-50-tokens.md), [0041](../decisions/0041-copy-pasted-code-fails-between-a-builds-projects-as-within-one.md), [0063](../decisions/0063-a-project-can-be-left-out-of-the-copy-paste-check-across-projects.md) |
 | No package cycles; no package of more than 20 classes | The plugin | [0042](../decisions/0042-no-package-cycles.md), [0007](../decisions/0007-no-package-holds-more-than-20-classes.md) |
-| No unused private methods or fields, parameters of private methods, locals or values never read | PMD | [0038](../decisions/0038-unused-private-code-parameters-locals-and-assignments-fail-the-build.md) |
+| No unused private methods or fields, parameters of private methods, locals or values never read; a lambda parameter never used is named `_` or `ignored` | PMD | [0038](../decisions/0038-unused-private-code-parameters-locals-and-assignments-fail-the-build.md), [0077](../decisions/0077-a-lambda-parameter-never-used-says-so-in-its-name.md) |
 
 ## Coverage
 
