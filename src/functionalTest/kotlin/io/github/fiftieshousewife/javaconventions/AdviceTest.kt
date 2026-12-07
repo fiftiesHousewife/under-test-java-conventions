@@ -93,6 +93,28 @@ class AdviceTest {
         }
     """
 
+    // One stream opened and never closed, and one closed by try-with-resources.
+    private val resources = """
+        package com.example;
+
+        import java.io.FileInputStream;
+        import java.io.IOException;
+        import java.io.InputStream;
+
+        public class Resources {
+            public int leaked(final String path) throws IOException {
+                final InputStream in = new FileInputStream(path);
+                return in.read();
+            }
+
+            public int closed(final String path) throws IOException {
+                try (InputStream in = new FileInputStream(path)) {
+                    return in.read();
+                }
+            }
+        }
+    """
+
     private fun advice(project: SampleProject): String = project.file("build/reports/pmd/advice.xml").readText()
 
     @Test
@@ -114,6 +136,13 @@ class AdviceTest {
         val project = SampleProject(dir).main("com/example/Lookups.java", lookups)
         project.build("pmdAdvice")
         assertThat(Regex("rule=\"SplitCompilesARegularExpression\"").findAll(advice(project)).count()).isEqualTo(1)
+    }
+
+    @Test
+    fun `a resource never closed is advised, and one closed by try-with-resources is not`(@TempDir dir: File) {
+        val project = SampleProject(dir).main("com/example/Resources.java", resources)
+        project.build("pmdAdvice")
+        assertThat(Regex("rule=\"CloseResource\"").findAll(advice(project)).count()).isEqualTo(1)
     }
 
     @Test

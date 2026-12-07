@@ -86,3 +86,6 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0076](0076-the-same-lookup-repeated-in-a-method-with-nothing-changed-between-is-advice.md) | The same lookup repeated in a method, with nothing changed between, is advice | Duplication and structure | accepted |
 | [0077](0077-a-lambda-parameter-never-used-says-so-in-its-name.md) | A lambda parameter never used says so in its name | Duplication and structure | accepted |
 | [0078](0078-error-prone-checks-the-code-as-it-compiles-and-a-switch-that-can-be-an-arrow-switch-is-one.md) | Error Prone checks the code as it compiles, and a switch that can be an arrow switch is one | Bugs and APIs | accepted |
+| [0079](0079-a-regular-expression-is-written-as-simply-as-it-can-be.md) | A regular expression is written as simply as it can be | Style | accepted |
+| [0080](0080-a-resource-never-closed-is-advice.md) | A resource never closed is advice | Bugs and APIs | accepted |
+| [0081](0081-a-comparison-whose-answer-is-known-fails-the-build.md) | A comparison whose answer is known fails the build | Bugs and APIs | accepted |

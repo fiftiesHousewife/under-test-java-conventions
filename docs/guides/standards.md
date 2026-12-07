@@ -31,6 +31,7 @@ without failing the build. How to mark a deliberate exception: [moving to the pl
 | No bug patterns or security bugs in the compiled classes | SpotBugs with FindSecBugs | [0008](../decisions/0008-no-bug-patterns-or-security-bugs.md) |
 | No unsafe, deprecated or internal JDK APIs (exported ones outside Java SE, such as the JDK's HTTP server, are allowed), no `System.out`, no reflection tricks, no `java.util.logging`, time from an injected `Clock`; no `replaceAll`, `replaceFirst` or `matches`, which compile a regular expression on every call | forbidden APIs | [0067](../decisions/0067-no-unsafe-deprecated-or-internal-jdk-apis-no-system-out-and-time-from-an-injected-clock.md), [0039](../decisions/0039-a-regular-expression-is-compiled-once-as-a-constant-pattern.md), [0055](../decisions/0055-a-deliberate-forbidden-api-use-is-marked-with-any-suppressforbidden-annotation.md) |
 | What try-with-resources can close, it closes | PMD | [0044](../decisions/0044-what-try-with-resources-can-close-it-closes.md) |
+| No comparison whose answer the call's range decides, such as `signum() >= -1` or `indexOf(c) < -1` | PMD (the plugin's own rule) | [0081](../decisions/0081-a-comparison-whose-answer-is-known-fails-the-build.md) |
 
 ## Tests
 
@@ -66,10 +67,11 @@ initialisation. The number counts the lambdas of the class, so the source positi
 |---|---|---|
 | Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions; static fields, then instance fields, then constructors, then methods | Checkstyle | [0011](../decisions/0011-style-basics.md), [0046](../decisions/0046-static-fields-then-instance-fields-then-constructors-then-methods.md) |
 | A type written by its simple name, imported, unless another type shares that name | PMD | [0037](../decisions/0037-a-fully-qualified-name-is-written-only-where-two-types-share-a-simple-name.md) |
+| A regular expression known as the code compiles is written as simply as it can be: no escape it doesn't need, no class of one member, no non-capturing group that groups nothing, no choice of single characters, no spaces in a row | PMD (the plugin's own rule) | [0079](../decisions/0079-a-regular-expression-is-written-as-simply-as-it-can-be.md) |
 
 ## Advice
 
 | Standard | Checked by | Why |
 |---|---|---|
-| Catching `Exception` or `RuntimeException`; a for-each loop that would read better as a stream; a lookup repeated with the same arguments; `split` by a regular expression | PMD, in `pmdAdvice` | [0068](../decisions/0068-an-error-is-handled-with-its-cause-kept.md), [0075](../decisions/0075-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop-nested-or-long.md), [0076](../decisions/0076-the-same-lookup-repeated-in-a-method-with-nothing-changed-between-is-advice.md), [0039](../decisions/0039-a-regular-expression-is-compiled-once-as-a-constant-pattern.md) |
+| Catching `Exception` or `RuntimeException`; a for-each loop that would read better as a stream; a lookup repeated with the same arguments; `split` by a regular expression; a resource never closed | PMD, in `pmdAdvice` | [0068](../decisions/0068-an-error-is-handled-with-its-cause-kept.md), [0075](../decisions/0075-a-for-each-loop-is-advice-unless-it-is-clearer-as-a-loop-nested-or-long.md), [0076](../decisions/0076-the-same-lookup-repeated-in-a-method-with-nothing-changed-between-is-advice.md), [0039](../decisions/0039-a-regular-expression-is-compiled-once-as-a-constant-pattern.md), [0080](../decisions/0080-a-resource-never-closed-is-advice.md) |
 | Copies of 25 tokens or more; methods only tests call; public code only its own package uses | `cpdAdvice`, `testOnlyCodeAdvice`, `packagePrivacyAdvice` | [0040](../decisions/0040-copies-of-25-tokens-or-more-are-advice.md), [0050](../decisions/0050-code-only-tests-use-is-advice.md), [0065](../decisions/0065-public-code-only-its-own-package-uses-is-advice.md) |

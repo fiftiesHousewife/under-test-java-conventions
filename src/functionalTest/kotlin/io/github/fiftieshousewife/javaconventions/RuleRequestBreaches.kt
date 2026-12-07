@@ -1,6 +1,9 @@
 package io.github.fiftieshousewife.javaconventions
 
-/** Main-code samples for the rules on unused code, names, catch blocks, arrays, order and Javadoc, one breach each. */
+/**
+ * Main-code samples for the rules on unused code, names, catch blocks, arrays, order, Javadoc, regular expressions and
+ * comparisons, one breach each.
+ */
 object RuleRequestBreaches {
 
     val SAMPLES = mapOf(
@@ -146,6 +149,20 @@ object RuleRequestBreaches {
                 }
             }
         """,
+        "com/example/Simpler.java" to """
+            package com.example;
+
+            import java.math.BigDecimal;
+            import java.util.regex.Pattern;
+
+            public class Simpler {
+                private static final Pattern CLOSED = Pattern.compile("\\{x\\}");
+
+                public boolean positive(final BigDecimal value) {
+                    return value.signum() >= -1 && CLOSED.matcher(value.toPlainString()).matches();
+                }
+            }
+        """,
     )
 
     /** What each sample makes Checkstyle or PMD report. */
@@ -154,5 +171,6 @@ object RuleRequestBreaches {
         "UnusedLocalVariable", "UnusedAssignment", "UnusedFormalParameter", "UnusedPrivateMethod",
         "UseTryWithResources", "GetterCallDoesNothing", "[EmptyCatchBlock]", "ArrayAsParameterObject",
         "[DeclarationOrder]", "[JavadocMethod]", "[InvalidJavadocPosition]", "UnusedLambdaParameter",
+        "RegularExpressionCanBeSimpler", "ComparisonAlwaysTheSame",
     )
 }

@@ -59,6 +59,9 @@
         </properties>
     </rule>
 
+    <!-- A resource opened and not closed is advice: a resource handed on, or closed elsewhere, is often right. Record 0080. -->
+    <rule ref="category/java/errorprone.xml/CloseResource"/>
+
     <!-- Catching Exception, RuntimeException, Throwable or Error is advice: often deliberate at a boundary. Record 0068. -->
     <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException"/>
 </ruleset>

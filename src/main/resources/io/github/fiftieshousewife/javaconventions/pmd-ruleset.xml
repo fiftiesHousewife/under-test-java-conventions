@@ -6,7 +6,8 @@
     <description>
         The failing rules: complexity limits, the parameter limit, unused code, try-with-resources, no fully qualified
         name where an import belongs, no statement that only calls a getter, no array as a parameter object, no
-        comment that says only what the code says, errors handled with their cause kept, tests that run and check
+        comment that says only what the code says, no regular expression written less simply than it can be,
+        no comparison whose answer is known, errors handled with their cause kept, tests that run and check
         something, and the test standard that a test makes exactly one assertion statement (several checks in one
         assertAll). Why each: docs/decisions. Advice that is reported but doesn't fail the build is in pmd-advice.xml.
     </description>
@@ -26,6 +27,33 @@
         <description>
             A lambda parameter the lambda never uses. The functional interface fixes it, so it can't be removed: named
             _ (Java 22 and later), or a name starting ignored or unused, it says it is unused.
+        </description>
+        <priority>3</priority>
+    </rule>
+
+    <!-- A regular expression written as simply as it can be, and no comparison whose answer is known: records 0079, 0081. -->
+    <rule name="RegularExpressionCanBeSimpler"
+          language="java"
+          message="This regular expression can be simpler: {0}"
+          class="io.github.fiftieshousewife.javaconventions.pmd.RegularExpressionCanBeSimplerRule">
+        <description>
+            A regular expression known as the code compiles, passed to Pattern.compile or Pattern.matches, or to
+            String's matches, split, replaceAll or replaceFirst, that can be written more simply: an escape it doesn't
+            need, such as \] outside a class; a class of one member, such as [\w]; a non-capturing group that groups
+            nothing, such as (?:x); a choice of single characters, such as (a|b), which a class says more simply; and
+            spaces in a row, which a count says more plainly.
+        </description>
+        <priority>3</priority>
+    </rule>
+    <rule name="ComparisonAlwaysTheSame"
+          language="java"
+          message="This comparison is always {0}"
+          class="io.github.fiftieshousewife.javaconventions.pmd.ComparisonAlwaysTheSameRule">
+        <description>
+            A comparison of a call with a constant whose answer the call's range decides: signum of Integer, Long,
+            BigDecimal or BigInteger, from -1 to 1; indexOf and lastIndexOf of String, StringBuilder, StringBuffer and
+            List, from -1; size of a Collection or Map and length of a CharSequence, from 0. Such as
+            value.signum() &gt;= -1, always true.
         </description>
         <priority>3</priority>
     </rule>

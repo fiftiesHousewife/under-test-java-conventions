@@ -11,7 +11,7 @@ Cite nothing outside this repo: a record, a comment or the README stands on what
 |---|---|
 | `src/main/kotlin/io.github.fiftieshousewife.java-conventions.gradle.kts` | The plugin: what it applies and how |
 | `src/main/kotlin/io/github/fiftieshousewife/javaconventions/` | Its classes: the `underTest` settings, the SpotBugs task, the PIT summary, package counting and cycles, code only tests call, what could be package-private (read from the compiled classes with ASM), the path patterns of `codeStyleExcludes` |
-| `src/main/java/io/github/fiftieshousewife/javaconventions/pmd/` | Its own PMD rules, in Java against the PMD it applies: the advice on for-each loops and repeated lookups, and the rules against comments that only repeat their code. PMD loads them from the plugin's jar |
+| `src/main/java/io/github/fiftieshousewife/javaconventions/pmd/` | Its own PMD rules, in Java against the PMD it applies: the advice on for-each loops and repeated lookups, the rules against comments that only repeat their code, regular expressions that can be simpler and comparisons whose answer is known. PMD loads them from the plugin's jar |
 | `src/main/resources/io/github/fiftieshousewife/javaconventions/` | The rule files: Checkstyle, PMD (failing, and advice), forbidden-API signatures |
 | `gradle/libs.versions.toml` | The plugin's own build, and the tool versions it applies (written into the jar as `versions.properties`) |
 | `src/functionalTest/kotlin/` | Functional tests: sample projects built with Gradle TestKit; `StyleBreaches`, `ApiBreaches`, `RuleRequestBreaches` and `CommentBreaches` hold a sample breaking each rule |

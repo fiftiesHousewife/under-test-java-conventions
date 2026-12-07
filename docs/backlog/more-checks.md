@@ -2,7 +2,9 @@
 
 Not urgent. From a review of checks the plugin doesn't run; each becomes a decision record if it's taken on. Taken on
 already: PMD's error-handling and correctness rules, PMD's test-quality rules, Error Prone and NullAway (0.8.0);
-unused lambda parameters and switches that can be arrow switches (0.9.0).
+unused lambda parameters and switches that can be arrow switches (0.9.0); from the reviews with IntelliJ's
+inspections below, regular expressions that can be simpler, a comparison whose answer is known, and a resource never
+closed as advice (0.10.0).
 
 | Check | What it catches | Tool | For and against |
 |---|---|---|---|
