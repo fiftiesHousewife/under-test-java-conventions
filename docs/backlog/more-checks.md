@@ -32,5 +32,15 @@ build scripts, it found 335 problems, and no gap common enough for a rule:
   conditions always true, results ignored, and resources in tests outside try-with-resources. Those that were real
   went to airgap to fix.
 
-Next: the same review on lessons, and on any other repo applying the plugin, before deciding on a check of unused
-methods.
+## The second review, on lessons
+
+The same run on lessons found 73 problems beyond Gradle's incubating APIs, most of them one or two of a kind:
+regular expressions that could be simpler (9), `serialVersionUID` without `@Serial` (5), `public` on a `main` that
+Java 25 doesn't need (3), `Optional` as a field or parameter (3). Its 30 unused methods, constructors and classes are
+reached by Spring, Gatling and Spring Batch, or are a lesson's example code called only from its tests; the rest are
+the anti-patterns lesson's deliberate breaches.
+
+So across both repos, a check of unused non-private methods would be almost all noise: what IntelliJ reports there is
+code reached by a framework or by reflection, which the plugin can't tell from dead code without each repo naming its
+entry points. It stays here, not taken on. The plugin's rules already catch what IntelliJ catches often; a review like
+this is worth repeating when a repo applying the plugin is new to it, or after a large change.
