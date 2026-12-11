@@ -22,6 +22,7 @@ import io.github.fiftieshousewife.javaconventions.JavaPackages
 import io.github.fiftieshousewife.javaconventions.MutationSummaryTask
 import io.github.fiftieshousewife.javaconventions.PackageCycles
 import io.github.fiftieshousewife.javaconventions.PackagePrivacy
+import io.github.fiftieshousewife.javaconventions.SkippedTasks
 import io.github.fiftieshousewife.javaconventions.SourcePatterns
 import io.github.fiftieshousewife.javaconventions.SpotBugsCheck
 import io.github.fiftieshousewife.javaconventions.TestOnlyCode
@@ -222,11 +223,17 @@ tasks.named("check") {
     dependsOn(integrationTest)
 }
 
+// The tasks an onlyIf skipped: a summary whose test task was skipped would report an earlier build's results
+val skippedTasks = gradle.sharedServices.registerIfAbsent(SkippedTasks.NAME, SkippedTasks::class)
+objects.newInstance<SkippedTasks.Registration>().registry.onTaskCompletion(skippedTasks)
+
 // A test task ends in one line ("All 7 tests passed.", "3 of 7 tests failed. Report: build/reports/...") instead of
 // Gradle's failure, whose full path shows a person's home folder in logs and recordings. The build still fails. Gradle
 // still warns with that path, which a quiet build (-q), as recordings use, leaves out.
 fun summarise(test: TaskProvider<Test>, skipsFail: Provider<Boolean>, whenSkipsFail: String) {
     val root = rootDir
+    // By name, not from the task provider, whose value would make the summary depend on the test task
+    val testTaskPath = (if (project.path == ":") "" else project.path) + ":" + test.name
     val summary = tasks.register<TestSummaryTask>("${test.name}Summary") {
         description = "Ends ${test.name} in one line, and fails the build if a test failed."
         // Read from the test task without depending on it: a finalizer depending on a task that failed doesn't run,
@@ -238,6 +245,7 @@ fun summarise(test: TaskProvider<Test>, skipsFail: Provider<Boolean>, whenSkipsF
         }
         this.skipsFail = skipsFail
         this.whenSkipsFail = whenSkipsFail
+        testPath = testTaskPath
     }
     test.configure {
         ignoreFailures = true

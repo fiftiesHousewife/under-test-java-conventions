@@ -6,6 +6,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.services.ServiceReference
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
@@ -31,6 +32,20 @@ abstract class TestSummaryTask : DefaultTask() {
     /** What to do so that every test runs, said when [skipsFail] fails the build. */
     @get:Input
     abstract val whenSkipsFail: Property<String>
+
+    /** The test task's path. */
+    @get:Input
+    abstract val testPath: Property<String>
+
+    /** The tasks this build skipped by an `onlyIf`: a skipped test task leaves only an earlier build's results. */
+    @get:ServiceReference(SkippedTasks.NAME)
+    abstract val skippedTasks: Property<SkippedTasks>
+
+    init {
+        onlyIf("its test task ran in this build, or was up to date") {
+            !skippedTasks.get().wasSkipped(testPath.get())
+        }
+    }
 
     @TaskAction
     fun summarise() {

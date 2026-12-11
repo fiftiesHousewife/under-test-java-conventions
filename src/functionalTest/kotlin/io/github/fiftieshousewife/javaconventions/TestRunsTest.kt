@@ -113,6 +113,31 @@ class TestRunsTest {
         assertThat(result.output).containsPattern("(\\d+ of \\d+ tests passed; \\d+ didn't run\\.|No tests ran)")
     }
 
+    private fun withFailingTestSkippedBy(dir: File, property: String) = CleanSample.into(SampleProject(dir))
+        .test("com/example/GreetingRudeTest.java", failingTest)
+        .buildScript(
+            """
+            val skip = providers.gradleProperty("$property")
+            tasks.test { onlyIf("$property is not set") { !skip.isPresent } }
+            """,
+        )
+
+    @Test
+    fun `a test task an onlyIf skips reports nothing, not the results an earlier build left`(@TempDir dir: File) {
+        val sample = withFailingTestSkippedBy(dir, "skipTests")
+        sample.buildAndFail("test")
+        val result = sample.build("test", "-PskipTests")
+        assertThat(result.output).doesNotContain("tests failed").contains("Task :testSummary SKIPPED")
+    }
+
+    @Test
+    fun `an up-to-date test task's failure still fails the build`(@TempDir dir: File) {
+        val sample = withFailingTestSkippedBy(dir, "skipTests")
+        sample.buildAndFail("test")
+        val result = sample.buildAndFail("test")
+        assertThat(result.output).contains("Task :test UP-TO-DATE", "1 of 2 tests failed.")
+    }
+
     @Test
     fun `check runs the integration tests`(@TempDir dir: File) {
         val result = CleanSample.into(SampleProject(dir)).build("check", "--dry-run")
