@@ -40,7 +40,7 @@ public class JavadocSaysOnlyTheNameRule extends AbstractJavaRulechainRule {
     private void report(final JavadocCommentOwner owner, final Set<String> names, final Object data) {
         JavadocText.of(owner).map(JavadocText::firstSentence).filter(sentence -> !sentence.isEmpty())
             .filter(sentence -> CommentWords.saysNoMore(CommentWords.ofComment(sentence), names))
-            .ifPresent(sentence -> asCtx(data).addViolation(owner));
+            .ifPresent(ignoredSentence -> asCtx(data).addViolation(owner));
     }
 
     private static Set<String> namesOf(final ASTExecutableDeclaration declaration) {

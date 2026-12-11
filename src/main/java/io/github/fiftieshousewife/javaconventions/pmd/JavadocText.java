@@ -42,6 +42,6 @@ final class JavadocText {
     // Each `@param` tag's description, by the name it documents.
     Map<String, String> params() {
         return PARAM.matcher(text).results().collect(
-            Collectors.toMap(match -> match.group(1), match -> match.group(2).strip(), (first, next) -> first));
+            Collectors.toMap(match -> match.group(1), match -> match.group(2).strip(), (first, ignoredNext) -> first));
     }
 }
