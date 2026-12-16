@@ -60,9 +60,9 @@ class SampleProject(private val dir: File, private val published: Boolean = fals
 
     fun buildAndFail(vararg arguments: String): BuildResult = runner(arguments).buildAndFail()
 
-    /** Writes a file at a path relative to the sample project. */
+    /** Writes a file at a path relative to the sample project, ending in a line break, as a formatter leaves it. */
     fun write(path: String, source: String): SampleProject = apply {
-        dir.resolve(path).apply { parentFile.mkdirs() }.writeText(source.trimIndent())
+        dir.resolve(path).apply { parentFile.mkdirs() }.writeText(source.trimIndent() + "\n")
     }
 
     private fun runner(arguments: Array<out String>): GradleRunner = GradleRunner.create()
