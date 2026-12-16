@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by 0082
 decision-makers: Maintainers
 group: Size and simplicity
 ---

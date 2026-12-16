@@ -4,21 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Reads a regular expression into its alternatives, each a list of atoms, noting as it goes each character escaped that
-// needs no escape there: META is what has a meaning of its own outside a class, and CLASS_META inside one; escaped, any
-// other punctuation is itself anyway. It reads an invalid expression as far as it can.
+// needs no escape there (RegexEscapes). It reads an invalid expression as far as it can.
 final class RegexReader {
 
-    private static final String META = "\\^$.|?*+()[{";
-    private static final String CLASS_META = "\\[]^-&";
-
     private final RegexCursor cursor;
-    private final boolean comments;
-    private final List<String> findings;
+    private final RegexEscapes escapes;
 
     private RegexReader(final String regex, final boolean comments, final List<String> findings) {
         this.cursor = new RegexCursor(regex);
-        this.comments = comments;
-        this.findings = findings;
+        this.escapes = new RegexEscapes(cursor, comments, findings);
     }
 
     // comments: whether the expression may be read with Pattern.COMMENTS, where an escaped space or # is needed.
@@ -45,7 +39,7 @@ final class RegexReader {
         switch (cursor.next()) {
             case '(' -> branches = group();
             case '[' -> characterClass();
-            case '\\' -> escape(false);
+            case '\\' -> escapes.read(false);
             default -> {
                 // a character, or ^, $ or ., read whole already
             }
@@ -86,42 +80,13 @@ final class RegexReader {
     private int classMember(final int depth) {
         final char next = cursor.next();
         if (next == '\\') {
-            escape(true);
+            escapes.read(true);
             return depth;
         }
         if (next == '[') {
             return depth + 1;
         }
         return next == ']' ? depth - 1 : depth;
-    }
-
-    private void escape(final boolean inClass) {
-        if (cursor.atEnd()) {
-            return;
-        }
-        final char escaped = cursor.next();
-        if (Character.isLetterOrDigit(escaped)) {
-            skipEscapeBody(escaped);
-        } else if (needsNoEscape(escaped, inClass)) {
-            findings.add("\\" + escaped + " needs no backslash" + (inClass ? " in a class" : ""));
-        }
-    }
-
-    private boolean needsNoEscape(final char escaped, final boolean inClass) {
-        if (comments && (Character.isWhitespace(escaped) || escaped == '#')) {
-            return false;
-        }
-        return (inClass ? CLASS_META : META).indexOf(escaped) < 0;
-    }
-
-    private void skipEscapeBody(final char escaped) {
-        if (escaped == 'Q') {
-            cursor.skipPast("\\E");
-        } else if (escaped == 'k') {
-            cursor.skipPast(">");
-        } else if ("pPxN".indexOf(escaped) >= 0 && cursor.nextIs("{")) {
-            cursor.skipPast("}");
-        }
     }
 
     private boolean quantifier() {

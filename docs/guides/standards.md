@@ -8,7 +8,7 @@ without failing the build. How to mark a deliberate exception: [moving to the pl
 
 | Standard | Checked by | Why |
 |---|---|---|
-| Methods of 20 lines or fewer, files of 150, lines of 120 characters | Checkstyle | [0001](../decisions/0001-methods-files-and-lines-have-size-limits.md) |
+| Methods of 15 statements or fewer, classes of 80, the declaration counted (PMD's NCSS, so a layout can't fail them); lines of 120 characters | PMD (NcssCount), Checkstyle (LineLength) | [0082](../decisions/0082-methods-have-at-most-15-statements-classes-at-most-80-and-lines-at-most-120-characters.md) |
 | Cyclomatic complexity 5 or less, cognitive complexity 6 or less, NPath under 50; boolean expressions of 3 operators or fewer | Checkstyle, PMD | [0002](../decisions/0002-methods-stay-simple.md) |
 | At most three parameters and three record components; a method with `@Override` takes the parameters its supertype fixed | Checkstyle, PMD | [0003](../decisions/0003-at-most-three-parameters-and-three-record-components.md), [0031](../decisions/0031-a-method-overriding-another-takes-the-parameters-its-supertype-fixed.md) |
 | No array read only by constant indexes as a parameter object | PMD | [0045](../decisions/0045-an-array-is-not-a-parameter-object.md) |
@@ -66,6 +66,7 @@ initialisation. The number counts the lambdas of the class, so the source positi
 | Standard | Checked by | Why |
 |---|---|---|
 | Final local variables, braces always, no star, unused or redundant imports, no empty blocks, simplified boolean expressions; static fields, then instance fields, then constructors, then methods | Checkstyle | [0011](../decisions/0011-style-basics.md), [0046](../decisions/0046-static-fields-then-instance-fields-then-constructors-then-methods.md) |
+| Laid out as Palantir Java Format lays it out: four-space indents, a chain too long for one line one call to a line, imports in order; `spotlessApply` lays it out | Spotless (`spotlessCheck`) | [0083](../decisions/0083-java-is-laid-out-by-palantir-java-format.md) |
 | A type written by its simple name, imported, unless another type shares that name | PMD | [0037](../decisions/0037-a-fully-qualified-name-is-written-only-where-two-types-share-a-simple-name.md) |
 | A regular expression known as the code compiles is written as simply as it can be: no escape it doesn't need, no class of one member, no non-capturing group that groups nothing, no choice of single characters, no spaces in a row | PMD (the plugin's own rule) | [0079](../decisions/0079-a-regular-expression-is-written-as-simply-as-it-can-be.md) |
 

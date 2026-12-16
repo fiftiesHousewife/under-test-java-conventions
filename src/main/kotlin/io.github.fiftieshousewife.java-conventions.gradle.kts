@@ -1,9 +1,10 @@
 // One set of code-quality standards for Java (why each is what it is: docs/decisions). Three layers:
 //  - environment (proxy, package repository): never set here; it comes from the organisation's Gradle init script;
-//  - code-quality standards: Checkstyle, PMD (complexity, the assertAll rule), copy-paste detection, SpotBugs with
-//    FindSecBugs, forbidden APIs. The rules inside this plugin are defaults: `underTest.codeStyle` = TOOLKIT,
-//    ORGANISATION (the organisation's rule files) or NONE (the organisation's own plugin does it), and
-//    `underTest.codeStyleExcludes` leaves out paths a repo keeps below the standards on purpose;
+//  - code-quality standards: Checkstyle, PMD (size, complexity, the assertAll rule), copy-paste detection, SpotBugs
+//    with FindSecBugs, forbidden APIs, and the layout of Palantir Java Format through Spotless. The rules inside this
+//    plugin are defaults: `underTest.codeStyle` = TOOLKIT, ORGANISATION (the organisation's rule files) or NONE (the
+//    organisation's own plugin does it), and `underTest.codeStyleExcludes` leaves out paths a repo keeps below the
+//    standards on purpose;
 //  - testing evidence: coverage verification, always on; only the threshold changes. Unit tests (test) and integration
 //    tests (integrationTest) each end in a one-line summary; in CI an integration test that didn't run fails.
 // Every underTest setting can also be a Gradle property, e.g. -PunderTest.codeStyle=NONE, or in an init script.
@@ -30,6 +31,7 @@ import io.github.fiftieshousewife.javaconventions.TestSummaryTask
 import io.github.fiftieshousewife.javaconventions.UnderTestExtension
 import java.io.OutputStream
 import java.util.Properties
+import java.util.concurrent.Callable
 import java.util.jar.JarFile
 
 plugins {
@@ -39,6 +41,7 @@ plugins {
     pmd
     id("de.thetaphi.forbiddenapis")
     id("io.github.ben-manes.versions")
+    id("com.diffplug.spotless")
 }
 
 // ---------- What ships in the plugin's jar: tool versions and rule files ----------
@@ -73,6 +76,7 @@ val underTest = extensions.create<UnderTestExtension>("underTest").apply {
     integrationTestsMaySkip.convention(
         providers.gradleProperty("underTest.integrationTestsMaySkip").map { it.toBoolean() }.orElse(false),
     )
+    format.convention(providers.gradleProperty("underTest.format").map { it.toBoolean() }.orElse(true))
     listEachTest.convention(providers.gradleProperty("underTest.listEachTest").map { it.toBoolean() }.orElse(false))
     mockitoAgent.convention(providers.gradleProperty("underTest.mockitoAgent").map { it.toBoolean() }.orElse(true))
     copiesAcrossProjects.convention(
@@ -430,6 +434,24 @@ val jdkClasses = files(toolchainLauncher.map { it.metadata.installationPath.file
 tasks.withType<Pmd>().configureEach {
     classpath = (classpath ?: files()).plus(jdkClasses)
     pmdClasspath = configurations["pmd"] + files(ClassRoots.pmdRules())
+}
+
+// ---------- Layout: Palantir Java Format, through Spotless ----------
+// check fails on Java not laid out as the formatter lays it out, and spotlessApply lays it out: every Java source set,
+// less underTest.codeStyleExcludes. With underTest.format = false, or codeStyle NONE, check leaves it out, and
+// spotlessCheck and spotlessApply still run when named. The formatter is fetched only when one of them runs.
+spotless {
+    isEnforceCheck = false
+    java {
+        target(files(provider { sourceSets.map { it.java.matching { exclude(underTest.codeStyleExcludes.get()) } } }))
+        palantirJavaFormat(version("palantir-java-format"))
+        // Lines between "// spotless:off" and "// spotless:on" are left as written, such as a table laid out by hand.
+        toggleOffOn()
+    }
+}
+val formatInCheck = underTest.format.zip(codeStyle) { on, style -> on && style != CodeStyleSource.NONE }
+tasks.named("check") {
+    dependsOn(Callable { if (formatInCheck.get()) listOf("spotlessCheck") else emptyList() })
 }
 
 // ---------- Advice: PMD rules that are reported but never fail the build, such as preferring streams ----------

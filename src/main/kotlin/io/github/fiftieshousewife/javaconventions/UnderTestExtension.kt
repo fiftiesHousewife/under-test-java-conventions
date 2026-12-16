@@ -40,6 +40,12 @@ abstract class UnderTestExtension {
      */
     abstract val adviceExcludes: ListProperty<String>
 
+    /**
+     * With `false`, `check` leaves out the layout check (`spotlessCheck`): for a repo moving to the plugin, until it
+     * has laid its code out once with `spotlessApply`.
+     */
+    abstract val format: Property<Boolean>
+
     /** With `false`, neither the SLF4J API nor Log4j is added: for code that logs nothing, and publishes no logging. */
     abstract val logging: Property<Boolean>
 

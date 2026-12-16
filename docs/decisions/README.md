@@ -8,7 +8,7 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 
 | Record | Standard | Group | Status |
 |---|---|---|---|
-| [0001](0001-methods-files-and-lines-have-size-limits.md) | Methods, files and lines have size limits | Size and simplicity | accepted |
+| [0001](0001-methods-files-and-lines-have-size-limits.md) | Methods, files and lines have size limits | Size and simplicity | replaced by 0082 |
 | [0002](0002-methods-stay-simple.md) | Methods stay simple: cyclomatic complexity 5, cognitive complexity 6, NPath under 50, boolean expressions of 3 operators | Size and simplicity | accepted |
 | [0003](0003-at-most-three-parameters-and-three-record-components.md) | At most three parameters, and at most three components in a record | Size and simplicity | accepted |
 | [0004](0004-a-test-makes-exactly-one-assertion.md) | A test makes exactly one assertion statement | Tests | accepted |
@@ -89,3 +89,6 @@ Groups: **Size and simplicity**, **Tests**, **Comments**, **Duplication and stru
 | [0079](0079-a-regular-expression-is-written-as-simply-as-it-can-be.md) | A regular expression is written as simply as it can be | Style | accepted |
 | [0080](0080-a-resource-never-closed-is-advice.md) | A resource never closed is advice | Bugs and APIs | accepted |
 | [0081](0081-a-comparison-whose-answer-is-known-fails-the-build.md) | A comparison whose answer is known fails the build | Bugs and APIs | accepted |
+| [0082](0082-methods-have-at-most-15-statements-classes-at-most-80-and-lines-at-most-120-characters.md) | Methods have at most 15 statements, classes at most 80, and lines at most 120 characters | Size and simplicity | accepted |
+| [0083](0083-java-is-laid-out-by-palantir-java-format.md) | Java is laid out by Palantir Java Format | Style | accepted |
+| [0084](0084-a-repo-can-leave-the-layout-out-of-check-while-it-moves-to-it.md) | A repo can leave the layout check out of check while it moves to it | Settings | accepted |

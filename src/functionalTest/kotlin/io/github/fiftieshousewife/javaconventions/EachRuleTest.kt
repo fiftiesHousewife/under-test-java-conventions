@@ -11,8 +11,8 @@ import java.io.File
 class EachRuleTest {
 
     private val breaches = mapOf(
-        "com/example/LongFile.java" to "package com.example;\n\npublic class LongFile {\n" +
-            (1..150).joinToString("\n") { "    // line $it" } + "\n}\n",
+        "com/example/LargeClass.java" to "package com.example;\n\npublic class LargeClass {\n" +
+            (1..80).joinToString("\n") { "    int field$it;" } + "\n}\n",
         "com/example/Grade.java" to """
             package com.example;
 
@@ -103,7 +103,7 @@ class EachRuleTest {
         assertAll(
             (
                 listOf(
-                    "[FileLength]", "[CyclomaticComplexity]", "[BooleanExpressionComplexity]", "[ParameterNumber]",
+                    "\tNcssCount:\t", "[CyclomaticComplexity]", "[BooleanExpressionComplexity]", "[ParameterNumber]",
                     "[RecordComponentNumber]", "A field has no comment", "[JavadocOnlyWhenPublic]",
                     "CognitiveComplexity", "ExcessiveParameterList", "java.lang.System#currentTimeMillis()",
                 ) + PMD_COMPLEXITY + StyleBreaches.REPORTS + ApiBreaches.REPORTS + RuleRequestBreaches.REPORTS +

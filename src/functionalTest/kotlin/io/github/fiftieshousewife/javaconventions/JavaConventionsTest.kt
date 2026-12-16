@@ -21,14 +21,14 @@ class JavaConventionsTest {
     }
 
     @Test
-    fun `a method of more than twenty lines fails Checkstyle`(@TempDir dir: File) {
-        val lines = (1..21).joinToString("\n") { "        total += $it;" }
+    fun `a method of more than 15 statements fails PMD`(@TempDir dir: File) {
+        val lines = (1..14).joinToString("\n") { "        total += $it;" }
         val result = SampleProject(dir).main(
             "com/example/Long.java",
             "package com.example;\n\npublic class Long {\n    public int sum() {\n        int total = 0;\n$lines\n" +
                 "        return total;\n    }\n}\n",
-        ).buildAndFail("checkstyleMain")
-        assertThat(result.output).contains("[MethodLength]")
+        ).buildAndFail("pmdMain")
+        assertThat(result.output).contains("\tNcssCount:\t")
     }
 
     @Test

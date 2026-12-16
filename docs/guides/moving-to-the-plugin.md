@@ -5,8 +5,11 @@
 1. Apply it, as the [README](../../README.md#quick-start) shows.
 2. Drop the Gradle plugins whose tasks it now provides: PIT's (`info.solidsoft.pitest`) and SpotBugs'
    (`com.github.spotbugs`). Their `pitest` and `spotbugsMain` tasks have the same names as the plugin's.
-3. Drop the repo's own Checkstyle and PMD rule files and settings; the plugin brings its own.
-4. Run `./gradlew check` and fix what it finds. [Common breaches](common-breaches.md) shows the usual fixes.
+3. Drop the repo's own Checkstyle and PMD rule files and settings, and its own Spotless `java { }` formatting; the
+   plugin brings its own.
+4. Lay the code out with `./gradlew spotlessApply`, in a commit of its own. To do it later, set
+   `underTest.format = false` until then ([settings](settings.md)).
+5. Run `./gradlew check` and fix what it finds. [Common breaches](common-breaches.md) shows the usual fixes.
 
 ## Moving to a new version
 
@@ -24,6 +27,7 @@ Fix what a check finds where you can. Where the code is right as it is, mark it,
 | SpotBugs | A filter file, named by `underTest.spotbugsExcludeFilter` |
 | Forbidden APIs | An annotation named `SuppressForbidden`, in any package, with retention `CLASS` or `RUNTIME` |
 | Checkstyle | No mark in the code: `underTest.codeStyleExcludes` |
+| Layout (Spotless) | `// spotless:off` and `// spotless:on` around the lines, such as a table laid out by hand |
 
 Code kept below the standards on purpose, such as an example of code before it is improved, goes in
 `underTest.codeStyleExcludes`, which every check leaves out. Code the advice is wrong for goes in

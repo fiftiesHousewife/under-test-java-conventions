@@ -4,7 +4,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
     <description>
-        The failing rules: complexity limits, the parameter limit, unused code, try-with-resources, no fully qualified
+        The failing rules: size counted in statements, complexity limits, the parameter limit, unused code, try-with-resources, no fully qualified
         name where an import belongs, no statement that only calls a getter, no array as a parameter object, no
         comment that says only what the code says, no regular expression written less simply than it can be,
         no comparison whose answer is known, errors handled with their cause kept, tests that run and check
@@ -162,6 +162,14 @@
         </properties>
     </rule>
 
+    <!-- A method of at most 15 statements, a class of at most 80: counted in statements, so a layout can't fail them.
+         Record 0082. -->
+    <rule ref="category/java/design.xml/NcssCount">
+        <properties>
+            <property name="methodReportLevel" value="16"/>
+            <property name="classReportLevel" value="81"/>
+        </properties>
+    </rule>
     <rule ref="category/java/design.xml/CyclomaticComplexity">
         <properties>
             <property name="methodReportLevel" value="6"/>
