@@ -29,6 +29,15 @@ class FormatTest {
     }
 
     @Test
+    fun `generated code under the build folder is left as generated`(@TempDir dir: File) {
+        val result = CleanSample.into(SampleProject(dir))
+            .write("build/generated/sources/made/com/example/Made.java", GREETING.replace("Greeting", "Made"))
+            .buildScript("sourceSets.main { java.srcDir(\"build/generated/sources/made\") }")
+            .build("spotlessCheck")
+        assertThat(result.task(":spotlessCheck")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+    }
+
+    @Test
     fun `lines between spotless off and on are left as written`(@TempDir dir: File) {
         val result = CleanSample.into(SampleProject(dir)).main("com/example/Table.java", TABLE).build("spotlessCheck")
         assertThat(result.task(":spotlessCheck")?.outcome).isEqualTo(TaskOutcome.SUCCESS)

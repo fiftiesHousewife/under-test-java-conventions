@@ -438,12 +438,24 @@ tasks.withType<Pmd>().configureEach {
 
 // ---------- Layout: Palantir Java Format, through Spotless ----------
 // check fails on Java not laid out as the formatter lays it out, and spotlessApply lays it out: every Java source set,
-// less underTest.codeStyleExcludes. With underTest.format = false, or codeStyle NONE, check leaves it out, and
-// spotlessCheck and spotlessApply still run when named. The formatter is fetched only when one of them runs.
+// less underTest.codeStyleExcludes and any source folder under the build folder, where generated code is. With
+// underTest.format = false, or codeStyle NONE, check leaves it out, and spotlessCheck and spotlessApply still run when
+// named. The formatter is fetched only when one of them runs.
+val formattedJava = files(
+    provider {
+        val generated = layout.buildDirectory.get().asFile
+        sourceSets.flatMap { it.java.srcDirs }.filterNot { it.startsWith(generated) }.map { folder ->
+            fileTree(folder) {
+                include("**/*.java")
+                exclude(underTest.codeStyleExcludes.get())
+            }
+        }
+    },
+)
 spotless {
     isEnforceCheck = false
     java {
-        target(files(provider { sourceSets.map { it.java.matching { exclude(underTest.codeStyleExcludes.get()) } } }))
+        target(formattedJava)
         palantirJavaFormat(version("palantir-java-format"))
         // Lines between "// spotless:off" and "// spotless:on" are left as written, such as a table laid out by hand.
         toggleOffOn()

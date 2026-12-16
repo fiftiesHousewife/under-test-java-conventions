@@ -19,7 +19,7 @@ Without a formatter, each author lays code out their own way, and a review spend
 
 ## Decision Outcome
 
-Java is laid out as Palantir Java Format lays it out: four-space indents, lines of 120 characters, a chain that doesn't fit on one line one call to a line, each starting with `.call(...)`, and imports in order, static ones first, with none unused. Spotless runs it on every Java source set, less the paths `underTest.codeStyleExcludes` leaves out. `check` runs `spotlessCheck`, which fails on a file laid out otherwise; `spotlessApply` lays it out. Javadoc is left as written.
+Java is laid out as Palantir Java Format lays it out: four-space indents, lines of 120 characters, a chain that doesn't fit on one line one call to a line, each starting with `.call(...)`, and imports in order, static ones first, with none unused. Spotless runs it on every Java source set, less the paths `underTest.codeStyleExcludes` leaves out and any source folder under the build folder, where generated code is. `check` runs `spotlessCheck`, which fails on a file laid out otherwise; `spotlessApply` lays it out. Javadoc is left as written.
 
 ### Consequences
 
