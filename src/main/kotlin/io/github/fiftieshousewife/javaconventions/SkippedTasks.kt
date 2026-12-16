@@ -17,17 +17,28 @@ import javax.inject.Inject
  */
 abstract class SkippedTasks : BuildService<BuildServiceParameters.None>, OperationCompletionListener {
 
-    private val skipped: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    // Each finished task's path, and whether an onlyIf skipped it
+    private val finished = ConcurrentHashMap<String, Boolean>()
 
     override fun onFinish(event: FinishEvent) {
-        val result = event.result
-        if (event is TaskFinishEvent && result is TaskSkippedResult && result.skipMessage == SKIPPED) {
-            skipped.add(event.descriptor.taskPath)
+        if (event is TaskFinishEvent) {
+            val result = event.result
+            finished[event.descriptor.taskPath] = result is TaskSkippedResult && result.skipMessage == SKIPPED
         }
     }
 
-    /** Whether this build skipped the task at that path because an `onlyIf` said not to run it. */
-    fun wasSkipped(path: String): Boolean = path in skipped
+    /**
+     * Whether this build skipped the task at that path because an `onlyIf` said not to run it. Gradle tells its
+     * listeners a task has finished on a thread of its own, so a task run straight after it, as a finalizer is, may
+     * ask before it is told: it waits for the news, a few seconds at most.
+     */
+    fun wasSkipped(path: String): Boolean {
+        val deadline = System.nanoTime() + WAIT_NANOS
+        while (!finished.containsKey(path) && System.nanoTime() < deadline) {
+            Thread.sleep(POLL_MILLIS)
+        }
+        return finished[path] == true
+    }
 
     /** Hands Gradle's registry of build event listeners to the plugin's script, which can't be injected with it. */
     abstract class Registration @Inject constructor(val registry: BuildEventsListenerRegistry)
@@ -37,5 +48,7 @@ abstract class SkippedTasks : BuildService<BuildServiceParameters.None>, Operati
         const val NAME = "underTestSkippedTasks"
 
         private const val SKIPPED = "SKIPPED"
+        private const val WAIT_NANOS = 5_000_000_000L
+        private const val POLL_MILLIS = 10L
     }
 }
