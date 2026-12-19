@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-
 import net.sourceforge.pmd.lang.java.ast.JavadocComment;
 import net.sourceforge.pmd.lang.java.ast.JavadocCommentOwner;
 
@@ -29,7 +28,8 @@ final class JavadocText {
             return Optional.empty();
         }
         final String text = StreamSupport.stream(comment.getFilteredLines().spliterator(), false)
-            .map(CharSequence::toString).collect(Collectors.joining("\n"));
+                .map(CharSequence::toString)
+                .collect(Collectors.joining("\n"));
         return text.contains("{@inheritDoc}") ? Optional.empty() : Optional.of(new JavadocText(text));
     }
 
@@ -41,7 +41,9 @@ final class JavadocText {
 
     // Each `@param` tag's description, by the name it documents.
     Map<String, String> params() {
-        return PARAM.matcher(text).results().collect(
-            Collectors.toMap(match -> match.group(1), match -> match.group(2).strip(), (first, ignoredNext) -> first));
+        return PARAM.matcher(text)
+                .results()
+                .collect(Collectors.toMap(
+                        match -> match.group(1), match -> match.group(2).strip(), (first, ignoredNext) -> first));
     }
 }

@@ -25,38 +25,92 @@ final class CommentWords {
     private static final Pattern HTML_TAG = Pattern.compile("</?[a-zA-Z][^>]*>");
     private static final Pattern STRING = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"");
     private static final Set<String> FILLER = Set.of(
-        "a", "an", "the", "this", "that", "these", "those", "its", "it", "is", "are", "be", "of", "to", "for", "in",
-        "on", "at", "by", "with", "from", "into", "and", "or", "as", "one", "given", "specified", "new", "instance",
-        "object", "class", "method", "constructor", "function", "field", "value", "return", "returns", "get", "gets",
-        "set", "sets", "create", "creates", "construct", "constructs", "make", "makes");
-    private static final Map<String, String> OPERATORS = Map.of(
-        "++", "increment", "--", "decrement", "+=", "add", "-=", "subtract");
+            "a",
+            "an",
+            "the",
+            "this",
+            "that",
+            "these",
+            "those",
+            "its",
+            "it",
+            "is",
+            "are",
+            "be",
+            "of",
+            "to",
+            "for",
+            "in",
+            "on",
+            "at",
+            "by",
+            "with",
+            "from",
+            "into",
+            "and",
+            "or",
+            "as",
+            "one",
+            "given",
+            "specified",
+            "new",
+            "instance",
+            "object",
+            "class",
+            "method",
+            "constructor",
+            "function",
+            "field",
+            "value",
+            "return",
+            "returns",
+            "get",
+            "gets",
+            "set",
+            "sets",
+            "create",
+            "creates",
+            "construct",
+            "constructs",
+            "make",
+            "makes");
+    private static final Map<String, String> OPERATORS =
+            Map.of("++", "increment", "--", "decrement", "+=", "add", "-=", "subtract");
     private static final int SHORTEST_STEM = 3;
     private static final String[] ENDINGS = {"ing", "ed", "es", "s"};
 
-    private CommentWords() {
-    }
+    private CommentWords() {}
 
     // A comment's words, its Javadoc inline tags read as their text, filler and HTML left out.
     static Set<String> ofComment(final CharSequence comment) {
-        final String text = HTML_TAG.matcher(INLINE_TAG.matcher(comment).replaceAll("$1")).replaceAll(" ");
-        return matches(WORD, text).flatMap(CommentWords::parts).map(word -> word.toLowerCase(Locale.ROOT))
-            .filter(word -> !FILLER.contains(word)).map(CommentWords::stem).filter(word -> !FILLER.contains(word))
-            .collect(Collectors.toSet());
+        final String text =
+                HTML_TAG.matcher(INLINE_TAG.matcher(comment).replaceAll("$1")).replaceAll(" ");
+        return matches(WORD, text)
+                .flatMap(CommentWords::parts)
+                .map(word -> word.toLowerCase(Locale.ROOT))
+                .filter(word -> !FILLER.contains(word))
+                .map(CommentWords::stem)
+                .filter(word -> !FILLER.contains(word))
+                .collect(Collectors.toSet());
     }
 
     // The words of each name in some code, and of the operators that have one, its string literals left out.
     static Set<String> ofCode(final CharSequence code) {
         final String withoutStrings = STRING.matcher(code).replaceAll(" ");
         final Stream<String> operators = OPERATORS.entrySet().stream()
-            .filter(operator -> withoutStrings.contains(operator.getKey())).map(Map.Entry::getValue);
+                .filter(operator -> withoutStrings.contains(operator.getKey()))
+                .map(Map.Entry::getValue);
         return Stream.concat(matches(NAME, withoutStrings).flatMap(CommentWords::parts), operators)
-            .map(CommentWords::stem).collect(Collectors.toSet());
+                .map(CommentWords::stem)
+                .collect(Collectors.toSet());
     }
 
     // The words of each of some names.
     static Set<String> ofNames(final String... names) {
-        return Arrays.stream(names).flatMap(CommentWords::parts).map(CommentWords::stem).collect(Collectors.toSet());
+        return Arrays.stream(names)
+                .flatMap(CommentWords::parts)
+                .map(CommentWords::stem)
+                .collect(Collectors.toSet());
     }
 
     // Whether a comment with these words says no more than the code: the code has each of them, if it has any.
@@ -74,8 +128,12 @@ final class CommentWords {
 
     private static String stem(final String word) {
         final String lower = word.toLowerCase(Locale.ROOT);
-        return Arrays.stream(ENDINGS).filter(ending -> lower.endsWith(ending)
-                && lower.length() - ending.length() >= SHORTEST_STEM && !lower.endsWith("ss"))
-            .findFirst().map(ending -> lower.substring(0, lower.length() - ending.length())).orElse(lower);
+        return Arrays.stream(ENDINGS)
+                .filter(ending -> lower.endsWith(ending)
+                        && lower.length() - ending.length() >= SHORTEST_STEM
+                        && !lower.endsWith("ss"))
+                .findFirst()
+                .map(ending -> lower.substring(0, lower.length() - ending.length()))
+                .orElse(lower);
     }
 }

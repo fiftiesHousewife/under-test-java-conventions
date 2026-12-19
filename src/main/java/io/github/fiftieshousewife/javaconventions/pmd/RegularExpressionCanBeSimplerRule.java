@@ -3,7 +3,6 @@ package io.github.fiftieshousewife.javaconventions.pmd;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-
 import net.sourceforge.pmd.lang.java.ast.ASTExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTMethodCall;
 import net.sourceforge.pmd.lang.java.rule.AbstractJavaRulechainRule;
@@ -33,7 +32,7 @@ public class RegularExpressionCanBeSimplerRule extends AbstractJavaRulechainRule
         final List<ASTExpression> arguments = call.getArguments().toList();
         if (takesARegex(call) && !arguments.isEmpty() && arguments.getFirst().getConstValue() instanceof String regex) {
             RegexChecks.of(regex, mayIgnoreSpaces(call, regex))
-                .forEach(finding -> asCtx(data).addViolation(arguments.getFirst(), finding));
+                    .forEach(finding -> asCtx(data).addViolation(arguments.getFirst(), finding));
         }
         return data;
     }
@@ -42,7 +41,7 @@ public class RegularExpressionCanBeSimplerRule extends AbstractJavaRulechainRule
         final String name = call.getMethodName();
         final ASTExpression receiver = call.getQualifier();
         return STRING_METHODS.contains(name) && TypeTestUtil.isA(String.class, receiver)
-            || PATTERN_METHODS.contains(name) && TypeTestUtil.isA(Pattern.class, receiver);
+                || PATTERN_METHODS.contains(name) && TypeTestUtil.isA(Pattern.class, receiver);
     }
 
     // Whether Pattern.COMMENTS may be set, in the expression or by flags not known to leave it out.
@@ -53,6 +52,6 @@ public class RegularExpressionCanBeSimplerRule extends AbstractJavaRulechainRule
     private static boolean mayBeComments(final ASTMethodCall call) {
         final List<ASTExpression> arguments = call.getArguments().toList();
         return arguments.size() > 1
-            && !(arguments.get(1).getConstValue() instanceof Integer flags && (flags & Pattern.COMMENTS) == 0);
+                && !(arguments.get(1).getConstValue() instanceof Integer flags && (flags & Pattern.COMMENTS) == 0);
     }
 }

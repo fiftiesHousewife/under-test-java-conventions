@@ -1,7 +1,6 @@
 package io.github.fiftieshousewife.javaconventions.pmd;
 
 import java.util.Set;
-
 import net.sourceforge.pmd.lang.java.ast.ASTAnnotationTypeDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTClassDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTConstructorDeclaration;
@@ -23,8 +22,13 @@ public class JavadocSaysOnlyTheNameRule extends AbstractJavaRulechainRule {
 
     /** Visits each type, method and constructor. */
     public JavadocSaysOnlyTheNameRule() {
-        super(ASTClassDeclaration.class, ASTEnumDeclaration.class, ASTRecordDeclaration.class,
-            ASTAnnotationTypeDeclaration.class, ASTMethodDeclaration.class, ASTConstructorDeclaration.class);
+        super(
+                ASTClassDeclaration.class,
+                ASTEnumDeclaration.class,
+                ASTRecordDeclaration.class,
+                ASTAnnotationTypeDeclaration.class,
+                ASTMethodDeclaration.class,
+                ASTConstructorDeclaration.class);
     }
 
     @Override
@@ -38,14 +42,17 @@ public class JavadocSaysOnlyTheNameRule extends AbstractJavaRulechainRule {
     }
 
     private void report(final JavadocCommentOwner owner, final Set<String> names, final Object data) {
-        JavadocText.of(owner).map(JavadocText::firstSentence).filter(sentence -> !sentence.isEmpty())
-            .filter(sentence -> CommentWords.saysNoMore(CommentWords.ofComment(sentence), names))
-            .ifPresent(ignoredSentence -> asCtx(data).addViolation(owner));
+        JavadocText.of(owner)
+                .map(JavadocText::firstSentence)
+                .filter(sentence -> !sentence.isEmpty())
+                .filter(sentence -> CommentWords.saysNoMore(CommentWords.ofComment(sentence), names))
+                .ifPresent(ignoredSentence -> asCtx(data).addViolation(owner));
     }
 
     private static Set<String> namesOf(final ASTExecutableDeclaration declaration) {
         if (declaration instanceof final ASTMethodDeclaration method) {
-            return CommentWords.ofNames(method.getName(), method.getResultTypeNode().getText().toString());
+            return CommentWords.ofNames(
+                    method.getName(), method.getResultTypeNode().getText().toString());
         }
         return CommentWords.ofNames(declaration.getName());
     }

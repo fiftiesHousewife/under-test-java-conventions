@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-
 import net.sourceforge.pmd.lang.java.ast.ASTArgumentList;
 import net.sourceforge.pmd.lang.java.ast.ASTConstructorDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTExecutableDeclaration;
@@ -34,7 +33,7 @@ public class RepeatedLookupRule extends AbstractJavaRulechainRule {
     private static final Pattern LOOKUP = Pattern.compile("(get|is|has|contains|find|lookup|resolve)([A-Z].*)?");
     private static final Pattern SPACE = Pattern.compile("\\s+");
     private static final List<Class<? extends ASTExpression>> PLAIN =
-        List.of(ASTVariableAccess.class, ASTThisExpression.class, ASTTypeExpression.class, ASTLiteral.class);
+            List.of(ASTVariableAccess.class, ASTThisExpression.class, ASTTypeExpression.class, ASTLiteral.class);
 
     /** Visits each method and constructor. */
     public RepeatedLookupRule() {
@@ -56,9 +55,12 @@ public class RepeatedLookupRule extends AbstractJavaRulechainRule {
     private void report(final ASTExecutableDeclaration declaration, final Object data) {
         final Map<String, ASTMethodCall> last = new HashMap<>();
         final Set<String> reported = new HashSet<>();
-        final List<ASTExpressionStatement> calls = declaration.descendants(ASTExpressionStatement.class).toList();
-        final List<ASTMethodCall> lookups = declaration.descendants(ASTMethodCall.class)
-            .filter(RepeatedLookupRule::isLookup).toList();
+        final List<ASTExpressionStatement> calls =
+                declaration.descendants(ASTExpressionStatement.class).toList();
+        final List<ASTMethodCall> lookups = declaration
+                .descendants(ASTMethodCall.class)
+                .filter(RepeatedLookupRule::isLookup)
+                .toList();
         for (final ASTMethodCall call : lookups) {
             final String text = SPACE.matcher(call.getText()).replaceAll("");
             final ASTMethodCall previous = last.put(text, call);
@@ -70,21 +72,24 @@ public class RepeatedLookupRule extends AbstractJavaRulechainRule {
 
     // Whether a statement that only calls something lies wholly between two lookups.
     private static boolean changesBetween(
-        final List<ASTExpressionStatement> calls, final ASTMethodCall first, final ASTMethodCall second) {
+            final List<ASTExpressionStatement> calls, final ASTMethodCall first, final ASTMethodCall second) {
         final int after = first.getTextRegion().getEndOffset();
         final int before = second.getTextRegion().getStartOffset();
-        return calls.stream().anyMatch(statement -> statement.getTextRegion().getStartOffset() >= after
-            && statement.getTextRegion().getEndOffset() <= before);
+        return calls.stream()
+                .anyMatch(statement -> statement.getTextRegion().getStartOffset() >= after
+                        && statement.getTextRegion().getEndOffset() <= before);
     }
 
     private static boolean isLookup(final ASTMethodCall call) {
         final ASTArgumentList arguments = call.getArguments();
-        return LOOKUP.matcher(call.getMethodName()).matches() && isPlain(call.getQualifier())
-            && !arguments.isEmpty() && arguments.toStream().all(RepeatedLookupRule::isPlain);
+        return LOOKUP.matcher(call.getMethodName()).matches()
+                && isPlain(call.getQualifier())
+                && !arguments.isEmpty()
+                && arguments.toStream().all(RepeatedLookupRule::isPlain);
     }
 
     private static boolean isPlain(final ASTExpression expression) {
         return PLAIN.stream().anyMatch(type -> type.isInstance(expression))
-            || expression instanceof final ASTFieldAccess field && isPlain(field.getQualifier());
+                || expression instanceof final ASTFieldAccess field && isPlain(field.getQualifier());
     }
 }

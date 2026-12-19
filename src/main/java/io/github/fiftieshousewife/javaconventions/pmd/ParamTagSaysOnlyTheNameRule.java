@@ -1,7 +1,6 @@
 package io.github.fiftieshousewife.javaconventions.pmd;
 
 import java.util.Map;
-
 import net.sourceforge.pmd.lang.java.ast.ASTConstructorDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTExecutableDeclaration;
 import net.sourceforge.pmd.lang.java.ast.ASTFormalParameter;
@@ -36,8 +35,11 @@ public class ParamTagSaysOnlyTheNameRule extends AbstractJavaRulechainRule {
         for (final ASTFormalParameter parameter : declaration.getFormalParameters()) {
             final String name = parameter.getVarId().getName();
             final String description = tags.get(name);
-            if (description != null && CommentWords.saysNoMore(CommentWords.ofComment(description),
-                CommentWords.ofNames(name, parameter.getTypeNode().getText().toString()))) {
+            if (description != null
+                    && CommentWords.saysNoMore(
+                            CommentWords.ofComment(description),
+                            CommentWords.ofNames(
+                                    name, parameter.getTypeNode().getText().toString()))) {
                 asCtx(data).addViolation(parameter, name);
             }
         }

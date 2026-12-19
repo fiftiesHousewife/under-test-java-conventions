@@ -47,7 +47,8 @@ final class RegexChecks {
 
     private void atom(final RegexAtom atom) {
         if (atom.isClass() && ONE_MEMBER.matcher(atom.text()).matches()) {
-            findings.add(atom.text() + " can be " + atom.text().substring(1, atom.text().length() - 1));
+            findings.add(atom.text() + " can be "
+                    + atom.text().substring(1, atom.text().length() - 1));
         }
         if (atom.isNonCapturingGroup() && groupsNothing(atom)) {
             findings.add(atom.text() + " needs no group");
@@ -65,8 +66,9 @@ final class RegexChecks {
     // A group of one piece, unless that piece has its own quantifier, or of no alternatives, unless the group has one.
     private static boolean groupsNothing(final RegexAtom group) {
         final List<List<RegexAtom>> inside = group.branches();
-        final boolean onePiece = inside.size() == 1 && inside.getFirst().size() == 1
-            && !inside.getFirst().getFirst().quantified();
+        final boolean onePiece = inside.size() == 1
+                && inside.getFirst().size() == 1
+                && !inside.getFirst().getFirst().quantified();
         return onePiece || !group.quantified() && inside.size() == 1;
     }
 
@@ -87,9 +89,10 @@ final class RegexChecks {
 
     // Each character as a class needs it: escaped only if it means something there.
     private static String asClass(final List<List<RegexAtom>> branches) {
-        return branches.stream().map(branch -> branch.getFirst().text())
-            .map(text -> text.substring(text.length() - 1))
-            .map(character -> "\\[]^-&".contains(character) ? "\\" + character : character)
-            .collect(Collectors.joining("", "[", "]"));
+        return branches.stream()
+                .map(branch -> branch.getFirst().text())
+                .map(text -> text.substring(text.length() - 1))
+                .map(character -> "\\[]^-&".contains(character) ? "\\" + character : character)
+                .collect(Collectors.joining("", "[", "]"));
     }
 }

@@ -2,7 +2,6 @@ package io.github.fiftieshousewife.javaconventions.pmd;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import net.sourceforge.pmd.lang.java.ast.ASTAssignableExpr.ASTNamedReferenceExpr;
 import net.sourceforge.pmd.lang.java.ast.ASTAssignmentExpression;
 import net.sourceforge.pmd.lang.java.ast.ASTBreakStatement;
@@ -26,8 +25,7 @@ import net.sourceforge.pmd.lang.java.types.TypeTestUtil;
 // returns, assignments and calls belong to them, not to the loop.
 final class LoopBodies {
 
-    private LoopBodies() {
-    }
+    private LoopBodies() {}
 
     // Whether the loop is clearer as a loop than as a stream, for one of the reasons the advice leaves out. A loop with
     // no body yet, as while the code is being written, is left alone.
@@ -37,8 +35,10 @@ final class LoopBodies {
             return true;
         }
         final List<JavaNode> body = nodesOf(statement);
-        return exitsEarly(body) || keepsARunningValue(loop, body) || throwsChecked(body)
-            || LoopShapes.readsBetterAsALoop(statement, body);
+        return exitsEarly(body)
+                || keepsARunningValue(loop, body)
+                || throwsChecked(body)
+                || LoopShapes.readsBetterAsALoop(statement, body);
     }
 
     private static List<JavaNode> nodesOf(final JavaNode root) {
@@ -50,8 +50,9 @@ final class LoopBodies {
 
     private static void collect(final JavaNode node, final List<JavaNode> nodes) {
         for (final JavaNode child : node.children()) {
-            if (!(child instanceof ASTLambdaExpression || child instanceof ASTTypeBody
-                || child instanceof ASTTypeDeclaration)) {
+            if (!(child instanceof ASTLambdaExpression
+                    || child instanceof ASTTypeBody
+                    || child instanceof ASTTypeDeclaration)) {
                 nodes.add(child);
                 collect(child, nodes);
             }
@@ -59,8 +60,11 @@ final class LoopBodies {
     }
 
     private static boolean exitsEarly(final List<JavaNode> body) {
-        return body.stream().anyMatch(node -> node instanceof ASTReturnStatement || node instanceof ASTBreakStatement
-            || node instanceof ASTContinueStatement || node instanceof ASTThrowStatement);
+        return body.stream()
+                .anyMatch(node -> node instanceof ASTReturnStatement
+                        || node instanceof ASTBreakStatement
+                        || node instanceof ASTContinueStatement
+                        || node instanceof ASTThrowStatement);
     }
 
     private static boolean keepsARunningValue(final ASTForeachStatement loop, final List<JavaNode> body) {
@@ -71,7 +75,8 @@ final class LoopBodies {
         if (node instanceof final ASTAssignmentExpression assignment) {
             return assignment.getLeftOperand();
         }
-        if (node instanceof final ASTUnaryExpression unary && !unary.getOperator().isPure()) {
+        if (node instanceof final ASTUnaryExpression unary
+                && !unary.getOperator().isPure()) {
             return unary.getOperand();
         }
         return null;
@@ -90,9 +95,11 @@ final class LoopBodies {
     }
 
     private static boolean throwsChecked(final List<JavaNode> body) {
-        return body.stream().filter(InvocationNode.class::isInstance).map(InvocationNode.class::cast)
-            .flatMap(call -> call.getMethodType().getThrownExceptions().stream())
-            .anyMatch(LoopBodies::isChecked);
+        return body.stream()
+                .filter(InvocationNode.class::isInstance)
+                .map(InvocationNode.class::cast)
+                .flatMap(call -> call.getMethodType().getThrownExceptions().stream())
+                .anyMatch(LoopBodies::isChecked);
     }
 
     private static boolean isChecked(final JTypeMirror exception) {
